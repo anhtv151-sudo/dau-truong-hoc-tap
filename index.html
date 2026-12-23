@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Đấu Trường Học Tập Tại Gia — Lớp 1 & Lớp 3</title>
+  <title>Đấu Trường Học Tập — Ôn Thi Cuối Kỳ 1 (SGK 2026)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -71,6 +71,9 @@
   <div id="toast-root" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <script>
+    // =========================================================================
+    // 1. ÂM THANH & GIỌNG ĐỌC
+    // =========================================================================
     let audioCtx = null;
     let soundEnabled = true;
 
@@ -139,76 +142,105 @@
       }
     }
 
+    // =========================================================================
+    // 2. NGÂN HÀNG ÔN THI CUỐI HỌC KỲ 1 — BỘ SGK THỐNG NHẤT 2026 (TUẦN 1–18)
+    // =========================================================================
     const MISSIONS = {
       g1: {
         toan: {
-          title: "Giải Cứu Rồng Nhí",
+          title: "Ôn Thi HK1: Giải Cứu Rồng Nhí",
+          subtitle: "Số 0–10 • Cộng trừ phạm vi 10 • Hình phẳng & Khối",
           buddy: "🐲",
-          storyReward: "Rồng Nhí đã bay lên khỏi hang tối và tặng bạn 1 viên Ngọc Lửa! Bạn có biết: Số 10 là số bé nhất có 2 chữ số đấy!",
+          storyReward: "Rồng Nhí đã vượt qua ải Cuối Kỳ 1 và tặng bạn Ngọc Lửa! Mẹo thi HK1: Khi điền dấu < > =, hãy tính kết quả phép tính trước rồi mới so sánh nhé!",
           questions: [
-            { q: "7 + 5 bằng mấy nhỉ?", speak: "7 cộng 5 bằng mấy nhỉ?", visual: "🍎🍎🍎🍎🍎🍎🍎 + 🍏🍏🍏🍏🍏", opts: ["11", "12", "13", "14"], ans: 1, hint: "Tách 5 thành 3 và 2: 7 + 3 = 10, thêm 2 là 12!" },
-            { q: "Điền dấu đúng: 14 ... 19", speak: "14 như thế nào so với 19?", visual: "14  [ ? ]  19", opts: ["> Lớn hơn", "< Bé hơn", "= Bằng"], ans: 1, hint: "14 đứng trước 19 nên 14 bé hơn 19." },
-            { q: "Phép tính nào bằng 10?", speak: "Phép tính nào có kết quả bằng 10?", visual: "🎯 Mục tiêu: 10", opts: ["16 - 5", "4 + 6", "12 - 3", "8 + 3"], ans: 1, hint: "4 cộng 6 bằng 10!" },
-            { q: "Có 9 cái kẹo, ăn 3 cái. Còn mấy cái?", speak: "Có 9 cái kẹo, bé ăn mất 3 cái. Hỏi còn mấy cái?", visual: "🍬×9  ➡️  😋3", opts: ["5 cái", "6 cái", "7 cái"], ans: 1, hint: "9 trừ 3 bằng 6 cái kẹo." },
-            { q: "Viên xúc xắc có dạng khối gì?", speak: "Viên xúc xắc có dạng khối gì?", visual: "🎲", opts: ["Khối lập phương", "Hình tròn", "Hình tam giác"], ans: 0, hint: "Xúc xắc có 6 mặt vuông gọi là khối lập phương." }
+            { q: "Số nào lớn nhất trong các số sau: 4, 9, 2, 7?", speak: "Số nào lớn nhất trong các số: 4, 9, 2, 7?", visual: "4  •  9  •  2  •  7", opts: ["4", "9", "7", "2"], ans: 1, hint: "Đếm từ 1 đến 10: số 9 đứng sau cùng nên 9 lớn nhất!" },
+            { q: "Tính nhẩm: 6 + 4 = ?", speak: "6 cộng 4 bằng mấy?", visual: "🍎×6  +  🍏×4", opts: ["8", "9", "10", "7"], ans: 2, hint: "6 cộng 4 bằng 10." },
+            { q: "Tính nhẩm: 9 - 5 = ?", speak: "9 trừ 5 bằng mấy?", visual: "🎈×9  ➡️  nổ 5", opts: ["3", "4", "5", "6"], ans: 1, hint: "9 trừ 5 bằng 4." },
+            { q: "Điền số thích hợp vào chỗ trống:  3 + ... = 8", speak: "3 cộng mấy bằng 8?", visual: "3  +  [ ? ]  =  8", opts: ["4", "5", "6", "3"], ans: 1, hint: "Đếm thêm từ 3 đến 8: 4, 5, 6, 7, 8 → là số 5!" },
+            { q: "Điền dấu thích hợp:  4 + 5  ...  10 - 2", speak: "So sánh 4 cộng 5 với 10 trừ 2.", visual: "(4 + 5)   [ ? ]   (10 - 2)", opts: ["> (Lớn hơn)", "< (Bé hơn)", "= (Bằng)"], ans: 0, hint: "4 + 5 = 9, còn 10 - 2 = 8. Vì 9 > 8 nên điền dấu >." },
+            { q: "Viên xúc xắc và khối rubik có dạng hình gì?", speak: "Viên xúc xắc và khối rubik có dạng khối gì?", visual: "🎲", opts: ["Khối lập phương", "Khối hộp chữ nhật", "Hình tròn"], ans: 0, hint: "Xúc xắc có 6 mặt đều là hình vuông → Khối lập phương." },
+            { q: "Hộp sữa tươi và quyển sách có dạng khối gì?", speak: "Hộp sữa tươi có dạng khối gì?", visual: "🧃", opts: ["Khối lập phương", "Khối hộp chữ nhật", "Hình tam giác"], ans: 1, hint: "Hộp sữa có các mặt hình chữ nhật → Khối hộp chữ nhật." },
+            { q: "Có 5 bạn đang chơi, thêm 3 bạn chạy tới. Hỏi có tất cả mấy bạn?", speak: "Có 5 bạn đang chơi, thêm 3 bạn chạy tới. Hỏi có tất cả mấy bạn?", visual: "🧒×5  +  🧒×3", opts: ["7 bạn", "8 bạn", "9 bạn", "2 bạn"], ans: 1, hint: "Thêm vào thì làm phép cộng: 5 + 3 = 8 bạn." }
           ]
         },
         tiengviet: {
-          title: "Khu Rừng Ghép Vần",
+          title: "Ôn Thi HK1: Rừng Âm Vần",
+          subtitle: "80 bài Âm-Chữ • Quy tắc c/k, g/gh, ng/ngh • Đọc hiểu",
           buddy: "🦊",
-          storyReward: "Cáo Thông Minh đã tìm thấy chiếc chìa khóa chữ cái! Nhớ nhé: 'k, gh, ngh' chỉ thích đi cùng e, ê, i thôi!",
+          storyReward: "Cáo Thông Minh chúc mừng bạn thuộc làu quy tắc HK1! Nhớ bí kíp: 'k, gh, ngh' chỉ đi với e, ê, i thôi nha!",
           questions: [
-            { q: "Chọn chữ đúng: ...on ...á", speak: "Chọn chữ đúng cho từ con cá.", visual: "🐟  ...on  ...á", opts: ["c (con cá)", "k (kon ká)"], ans: 0, hint: "Trước o và a ta dùng chữ c: con cá." },
+            { q: "Chọn chữ đúng: ...on ...á", speak: "Chọn chữ đúng cho từ con cá.", visual: "🐟  ...on  ...á", opts: ["c (con cá)", "k (kon ká)"], ans: 0, hint: "Trước o, a ta dùng chữ c: con cá." },
             { q: "Từ nào viết ĐÚNG chính tả?", speak: "Từ nào viết đúng chính tả: ghế gỗ hay gế gỗ?", visual: "🪑", opts: ["gế gỗ", "ghế gỗ", "ghế gổ"], ans: 1, hint: "Trước ê dùng gh: ghế gỗ." },
-            { q: "Điền âm đầu: ...ôi sao", speak: "Điền âm đầu đúng cho từ ngôi sao.", visual: "⭐  ...ôi sao", opts: ["ng (ngôi sao)", "ngh (nghôi sao)"], ans: 0, hint: "Trước ô dùng ng đơn: ngôi sao." },
-            { q: "Từ nào có vần 'oa'?", speak: "Chọn từ có tiếng chứa vần oa.", visual: "🌸", opts: ["bông hoa", "cái bàn", "quyển sách"], ans: 0, hint: "Tiếng 'hoa' có vần oa!" }
+            { q: "Điền âm đầu đúng: ...ô giáo", speak: "Điền chữ c hay k vào từ cô giáo?", visual: "👩‍🏫  ...ô giáo", opts: ["c (cô giáo)", "k (kô giáo)"], ans: 0, hint: "Trước ô dùng c: cô giáo." },
+            { q: "Điền âm đầu đúng: con ...é", speak: "Điền ng hay ngh vào từ con nghé?", visual: "🐃  con ...é", opts: ["ng (ngé)", "ngh (nghé)"], ans: 1, hint: "Trước e dùng ngh: con nghé." },
+            { q: "Chọn từ viết ĐÚNG: 'cái ...ế' hay 'cây ...e'?", speak: "Chọn từ viết đúng cho hình cây tre.", visual: "🎋", opts: ["cây che", "cây tre"], ans: 1, hint: "Cây tre viết bằng âm tr." },
+            { q: "Từ nào có tiếng chứa vần 'iêu'?", speak: "Từ nào có tiếng chứa vần iêu?", visual: "🌇", opts: ["cái kẹo", "buổi chiều", "cái bàn"], ans: 1, hint: "Tiếng 'chiều' có vần iêu (ch-iêu-chiêu-huyền-chiều)." },
+            { q: "Chọn từ viết đúng chính tả:", speak: "Chọn từ viết đúng: ngôi sao hay ngôi xao?", visual: "⭐", opts: ["ngôi sao", "ngôi xao"], ans: 0, hint: "'Ngôi sao' viết bằng âm s." },
+            { q: "Đọc câu: 'Bé Hà rất chăm chỉ, bé tự xếp sách vở.' — Bé Hà làm gì?", speak: "Bé Hà rất chăm chỉ, bé tự xếp sách vở. Hỏi bé Hà tự làm gì?", visual: "📚", opts: ["Bé tự xếp sách vở", "Bé đi đá bóng", "Bé đi ngủ"], ans: 0, hint: "Câu văn nói: 'bé tự xếp sách vở'." }
           ]
         },
         tienganh: {
-          title: "Chuyến Tàu Tiếng Anh",
+          title: "Ôn Thi HK1: Chuyến Tàu Tiếng Anh",
+          subtitle: "Chào hỏi • Màu sắc • Số 1–10 • Đồ dùng & Con vật",
           buddy: "🐼",
-          storyReward: "Gấu Trúc vỗ tay khen bạn phát âm siêu chuẩn! Hôm nay bạn đã nạp thêm 4 từ vựng mới rồi!",
+          storyReward: "Gấu Trúc trao Huy chương Tiếng Anh HK1! Bấm nghe mỗi ngày 5 phút sẽ nói chuẩn như người bản xứ!",
           questions: [
-            { q: "Nghe và chọn: 'Cat'", speak: "Cat", speakLang: "en-US", visual: "🔊 Bấm loa nghe", opts: ["🐱 Con mèo", "🐶 Con chó", "🐦 Con chim"], ans: 0, hint: "'Cat' là con mèo!" },
-            { q: "Nghe và chọn màu: 'Red'", speak: "Red", speakLang: "en-US", visual: "🎨", opts: ["🔵 Xanh dương", "🔴 Màu đỏ", "🟡 Màu vàng"], ans: 1, hint: "'Red' là màu đỏ." },
-            { q: "Số 'Five' là số mấy?", speak: "Five", speakLang: "en-US", visual: "✋", opts: ["3", "4", "5", "6"], ans: 2, hint: "One, Two, Three, Four, Five = 5!" },
-            { q: "Nghe và chọn: 'Book'", speak: "Book", speakLang: "en-US", visual: "🎒", opts: ["✏️ Bút chì", "📖 Quyển sách", "📏 Thước kẻ"], ans: 1, hint: "'Book' là quyển sách." }
+            { q: "Nghe và chọn: 'Hello! I am Nam.' nghĩa là gì?", speak: "Hello! I am Nam.", speakLang: "en-US", visual: "👋", opts: ["Tạm biệt Nam.", "Xin chào! Mình là Nam.", "Cảm ơn Nam."], ans: 1, hint: "'Hello' là Xin chào, 'I am Nam' là Mình là Nam." },
+            { q: "Nghe và chọn con vật: 'Cat'", speak: "Cat", speakLang: "en-US", visual: "🔊", opts: ["🐱 Con mèo", "🐶 Con chó", "🐦 Con chim"], ans: 0, hint: "'Cat' là con mèo." },
+            { q: "Nghe và chọn màu sắc: 'Red'", speak: "Red", speakLang: "en-US", visual: "🎨", opts: ["🔵 Xanh dương", "🔴 Màu đỏ", "🟡 Màu vàng"], ans: 1, hint: "'Red' là màu đỏ." },
+            { q: "Số 'Seven' là số mấy?", speak: "Seven", speakLang: "en-US", visual: "🔢", opts: ["5", "6", "7", "8"], ans: 2, hint: "Five (5), Six (6), Seven (7)." },
+            { q: "Nghe và chọn đồ dùng: 'Book'", speak: "Book", speakLang: "en-US", visual: "🎒", opts: ["✏️ Bút chì", "📖 Quyển sách", "📏 Thước kẻ"], ans: 1, hint: "'Book' là quyển sách." },
+            { q: "Nghe và chọn: 'Goodbye!' dùng khi nào?", speak: "Goodbye!", speakLang: "en-US", visual: "👋", opts: ["Khi chào tạm biệt", "Khi xin lỗi", "Khi cảm ơn"], ans: 0, hint: "'Goodbye' dùng để chào tạm biệt." }
           ]
         }
       },
       g3: {
         toan: {
-          title: "Đấu Trường Cửu Chương",
+          title: "Ôn Thi HK1: Đấu Trường Toán 3",
+          subtitle: "Nhân chia 2–9 • Biểu thức • Đơn vị đo • Giải toán 2 bước",
           buddy: "🤖",
-          storyReward: "Robot Siêu Trí Tuệ đã nâng cấp động cơ! Mẹo nhớ bảng nhân 9: tổng hai chữ số của kết quả luôn bằng 9 (ví dụ 9×4=36, 3+6=9)!",
+          storyReward: "Robot Siêu Trí Tuệ đã mở khóa Huy chương Vàng Toán HK1! Nhớ kiểm tra kỹ đơn vị đo (cm, m, kg, g) khi làm bài thi thật nhé!",
           questions: [
             { q: "Phản xạ nhanh: 7 × 8 = ?", speak: "7 nhân 8 bằng bao nhiêu?", visual: "⚡ 7 × 8", opts: ["54", "56", "58", "63"], ans: 1, hint: "7 × 8 = 56." },
-            { q: "Tìm x biết: x : 6 = 14", speak: "Tìm x biết x chia 6 bằng 14.", visual: "x ÷ 6 = 14", opts: ["20", "74", "84", "94"], ans: 2, hint: "Số bị chia = Thương × Số chia = 14 × 6 = 84." },
-            { q: "Tính: 24 + 16 × 3", speak: "Tính 24 cộng 16 nhân 3.", visual: "24 + 16 × 3 = ?", opts: ["120", "72", "62", "82"], ans: 1, hint: "Nhân trước: 16 × 3 = 48, rồi 24 + 48 = 72." },
-            { q: "Hình chữ nhật dài 12 cm, rộng 8 cm. Chu vi là:", speak: "Tính chu vi hình chữ nhật dài 12, rộng 8.", visual: "▭  12 cm × 8 cm", opts: ["20 cm", "40 cm", "96 cm", "32 cm"], ans: 1, hint: "(12 + 8) × 2 = 40 cm." },
-            { q: "Lan có 25 vở, Minh gấp 3 lần Lan. Cả hai có:", speak: "Lan có 25 quyển vở, Minh gấp 3 lần Lan. Hỏi cả hai có bao nhiêu?", visual: "📚 Toán 2 bước", opts: ["75 quyển", "100 quyển", "50 quyển"], ans: 1, hint: "Minh có 25×3=75. Cả hai có 25+75=100 quyển." }
+            { q: "Phép chia có dư: 45 : 7 được thương và số dư là:", speak: "45 chia 7 bằng mấy dư mấy?", visual: "45 ÷ 7 = ?", opts: ["Thương 6, dư 3", "Thương 6, dư 2", "Thương 5, dư 10"], ans: 0, hint: "7 × 6 = 42, 45 - 42 = 3. Vậy thương 6, dư 3 (số dư luôn bé hơn số chia)." },
+            { q: "Tìm thành phần chưa biết: ? : 6 = 14", speak: "Tìm số bị chia biết số đó chia 6 bằng 14.", visual: "[ ? ] ÷ 6 = 14", opts: ["20", "74", "84", "94"], ans: 2, hint: "Số bị chia = Thương × Số chia = 14 × 6 = 84." },
+            { q: "Tính giá trị biểu thức: 24 + 16 × 3", speak: "Tính giá trị biểu thức 24 cộng 16 nhân 3.", visual: "24 + 16 × 3 = ?", opts: ["120", "72", "62", "82"], ans: 1, hint: "Nhân chia trước, cộng trừ sau: 16 × 3 = 48, rồi 24 + 48 = 72." },
+            { q: "Tính giá trị biểu thức có ngoặc: (35 + 15) : 5", speak: "Tính 35 cộng 15 trong ngoặc rồi chia 5.", visual: "(35 + 15) ÷ 5 = ?", opts: ["38", "10", "5", "15"], ans: 1, hint: "Trong ngoặc trước: 35 + 15 = 50, rồi 50 : 5 = 10." },
+            { q: "Đổi đơn vị: 1 kg 250 g = ... g", speak: "1 ki-lô-gam 250 gam bằng bao nhiêu gam?", visual: "⚖️ 1 kg 250 g = ? g", opts: ["125 g", "1025 g", "1250 g", "12500 g"], ans: 2, hint: "1 kg = 1000 g. Vậy 1000 + 250 = 1250 g." },
+            { q: "Hình chữ nhật dài 12 cm, rộng 8 cm. Chu vi là:", speak: "Tính chu vi hình chữ nhật dài 12 cm, rộng 8 cm.", visual: "▭  12 cm × 8 cm", opts: ["20 cm", "40 cm", "96 cm", "32 cm"], ans: 1, hint: "Chu vi = (Dài + Rộng) × 2 = (12 + 8) × 2 = 40 cm." },
+            { q: "Một hình vuông có cạnh 9 cm. Chu vi hình vuông đó là:", speak: "Tính chu vi hình vuông có cạnh 9 cm.", visual: "⬜ Cạnh 9 cm", opts: ["18 cm", "36 cm", "81 cm", "27 cm"], ans: 1, hint: "Chu vi hình vuông = Cạnh × 4 = 9 × 4 = 36 cm." },
+            { q: "Lan có 25 quyển vở, Minh có số vở gấp 3 lần Lan. Cả hai bạn có tất cả:", speak: "Lan có 25 quyển vở, Minh gấp 3 lần Lan. Hỏi cả hai có bao nhiêu quyển vở?", visual: "📚 Giải toán 2 bước", opts: ["75 quyển", "100 quyển", "50 quyển"], ans: 1, hint: "Bước 1: Minh có 25×3=75. Bước 2: Cả hai có 25+75=100 quyển." }
           ]
         },
         tiengviet: {
-          title: "Thợ Săn Lỗi Chính Tả",
+          title: "Ôn Thi HK1: Thợ Săn Chính Tả",
+          subtitle: "Đọc hiểu • Từ loại • Câu & Dấu câu • So sánh",
           buddy: "🦉",
-          storyReward: "Cú Mèo Tinh Mắt trao cho bạn Huy hiệu Nhà Văn Nhí! Dùng phép so sánh sẽ giúp bài văn của bạn sinh động hơn gấp bội.",
+          storyReward: "Cú Mèo Tinh Mắt trao Huy chương Tiếng Việt HK1! Khi viết đoạn văn thi cuối kỳ, nhớ lùi đầu dòng và viết đủ Mở - Thân - Kết nhé!",
           questions: [
-            { q: "Câu nào viết ĐÚNG chính tả hoàn toàn?", speak: "Chọn câu viết đúng chính tả.", visual: "🐛 Bắt sâu chính tả", opts: ["Sương sớm long lanh trên lá.", "Xương sớm long lanh trên lá.", "Sương sớm nong nanh trên lá."], ans: 0, hint: "'Sương sớm' (s) và 'long lanh' (l)." },
-            { q: "Trong câu 'Mèo đang nằm sưởi nắng', từ chỉ HOẠT ĐỘNG là:", speak: "Tìm từ chỉ hoạt động trong câu Mèo đang nằm sưởi nắng.", visual: "🐱☀️", opts: ["mèo", "nằm sưởi nắng", "nắng"], ans: 1, hint: "'nằm sưởi nắng' là hoạt động." },
-            { q: "Câu nào có biện pháp SO SÁNH?", speak: "Câu nào có biện pháp so sánh?", visual: "✨ Tu từ", opts: ["Trăng tròn như chiếc đĩa bạc.", "Đêm nay trăng rất sáng.", "Trăng tỏa sáng xuống sân."], ans: 0, hint: "Có từ so sánh 'như'." },
-            { q: "Cuối câu 'Ôi, hoa đẹp quá!' dùng dấu gì?", speak: "Cuối câu Ôi hoa đẹp quá dùng dấu gì?", visual: "🌹", opts: ["Dấu chấm (.)", "Dấu hỏi (?)", "Dấu chấm than (!)"], ans: 2, hint: "Câu cảm dùng dấu chấm than (!)." }
+            { q: "Câu nào viết ĐÚNG chính tả hoàn toàn?", speak: "Chọn câu viết đúng chính tả hoàn toàn.", visual: "🐛 Bắt sâu chính tả", opts: ["Sương sớm long lanh trên lá.", "Xương sớm long lanh trên lá.", "Sương sớm nong nanh trên lá."], ans: 0, hint: "'Sương sớm' viết âm s và 'long lanh' viết âm l." },
+            { q: "Chọn từ viết đúng để điền: 'Trời mưa ...ả ...ớn'", speak: "Chọn từ viết đúng: rả rích hay dả dích?", visual: "🌧️", opts: ["rả rích", "dả dích", "giả gích"], ans: 0, hint: "Tiếng mưa rơi đều là 'rả rích'." },
+            { q: "Trong câu 'Chú mèo mướp đang nằm sưởi nắng', từ chỉ HOẠT ĐỘNG là:", speak: "Tìm từ chỉ hoạt động trong câu Chú mèo mướp đang nằm sưởi nắng.", visual: "🐱☀️", opts: ["mèo mướp", "nằm sưởi nắng", "chú mèo"], ans: 1, hint: "'nằm sưởi nắng' là từ chỉ hoạt động." },
+            { q: "Nhóm từ nào toàn là TỪ CHỈ ĐẶC ĐIỂM?", speak: "Nhóm từ nào toàn là từ chỉ đặc điểm?", visual: "✨", opts: ["chạy, nhảy, hát", "xanh biếc, tròn xoe, chăm chỉ", "bàn ghế, thước kẻ, bút"], ans: 1, hint: "Xanh biếc (màu sắc), tròn xoe (hình dáng), chăm chỉ (tính nết) đều là đặc điểm." },
+            { q: "Câu nào có biện pháp SO SÁNH?", speak: "Câu nào có biện pháp so sánh?", visual: "🌕", opts: ["Mặt trăng tròn như chiếc đĩa bạc.", "Đêm nay trăng rất sáng.", "Trăng tỏa ánh sáng xuống sân."], ans: 0, hint: "Có từ so sánh 'như' nối 'mặt trăng' với 'chiếc đĩa bạc'." },
+            { q: "Trong câu so sánh 'Tiếng suối trong như tiếng hát xa', hai sự vật được so sánh là:", speak: "Trong câu Tiếng suối trong như tiếng hát xa, những gì được so sánh với nhau?", visual: "🏞️", opts: ["Tiếng suối và tiếng hát xa", "Suối và xa", "Trong và hát"], ans: 0, hint: "Tiếng suối được ví von với tiếng hát xa qua từ 'như'." },
+            { q: "Cuối câu cảm: 'Ôi, bông hoa hồng đẹp quá!' dùng dấu gì?", speak: "Cuối câu Ôi bông hoa hồng đẹp quá dùng dấu câu gì?", visual: "🌹", opts: ["Dấu chấm (.)", "Dấu chấm hỏi (?)", "Dấu chấm than (!)"], ans: 2, hint: "Câu bộc lộ cảm xúc dùng dấu chấm than (!)." },
+            { q: "Câu 'Bạn có thích đọc truyện tranh không?' thuộc kiểu câu nào?", speak: "Câu Bạn có thích đọc truyện tranh không thuộc kiểu câu nào?", visual: "❓", opts: ["Câu kể", "Câu hỏi", "Câu cảm"], ans: 1, hint: "Có từ nghi vấn 'có... không' và dấu '?' → Câu hỏi." }
           ]
         },
         tienganh: {
-          title: "Phi Hành Gia Giao Tiếp",
+          title: "Ôn Thi HK1: Phi Hành Gia Tiếng Anh",
+          subtitle: "Global Success 3 HK1 • Greetings • School • Family • Hobbies",
           buddy: "🚀",
-          storyReward: "Tàu vũ trụ đã hạ cánh an toàn xuống Sao Hỏa! Bạn đã sẵn sàng cho bài thi Tiếng Anh lớp 3 rồi!",
+          storyReward: "Tàu vũ trụ đã vượt qua kỳ thi HK1 Tiếng Anh Lớp 3! Bạn nhớ ôn kỹ mẫu câu 'What is your...?' và 'Is this your...?' nhé!",
           questions: [
+            { q: "Khi bạn hỏi: 'How are you?' — Em trả lời thế nào?", speak: "How are you?", speakLang: "en-US", visual: "👋", opts: ["I'm nine.", "Fine, thank you.", "My name is Linh."], ans: 1, hint: "'How are you?' (Bạn có khỏe không?) → 'Fine, thank you.'" },
             { q: "Bạn hỏi: 'What is your hobby?' — Em đáp:", speak: "What is your hobby?", speakLang: "en-US", visual: "💬", opts: ["I'm nine years old.", "I like swimming.", "Nice to meet you."], ans: 1, hint: "'Hobby' là sở thích → I like swimming." },
-            { q: "Điền từ: 'Is this your ...?' (thước kẻ)", speak: "Is this your ruler?", speakLang: "en-US", visual: "📏", opts: ["pencil", "rubber", "ruler", "book"], ans: 2, hint: "Thước kẻ là 'ruler'." },
+            { q: "Điền từ đúng: 'Is this your ...?' (cái thước kẻ)", speak: "Is this your ruler?", speakLang: "en-US", visual: "📏", opts: ["pencil", "rubber", "ruler", "notebook"], ans: 2, hint: "Thước kẻ là 'ruler'." },
+            { q: "Khi cô giáo nói 'Open your book, please!', em làm gì?", speak: "Open your book, please!", speakLang: "en-US", visual: "📖", opts: ["Đóng sách lại", "Mở sách ra", "Đứng lên"], ans: 1, hint: "'Open your book' là Mở sách ra." },
+            { q: "Bạn hỏi: 'Who's that?' (kia là ai?) — Em chỉ vào anh trai mình:", speak: "Who's that?", speakLang: "en-US", visual: "👦", opts: ["It's my brother.", "It's a ruler.", "I'm fine."], ans: 0, hint: "Anh/em trai là 'brother' → It's my brother." },
             { q: "Nghĩa của 'Living room' là gì?", speak: "Living room", speakLang: "en-US", visual: "🛋️", opts: ["Phòng ngủ", "Phòng khách", "Nhà bếp"], ans: 1, hint: "'Living room' là phòng khách." },
-            { q: "Sắp xếp câu: 'from / am / I / Vietnam'", speak: "I am from Vietnam", speakLang: "en-US", visual: "🇻🇳", opts: ["I am from Vietnam.", "From Vietnam I am.", "Vietnam am I from."], ans: 0, hint: "I am from Vietnam." }
+            { q: "Sắp xếp thành câu đúng: 'from / am / I / Vietnam'", speak: "I am from Vietnam", speakLang: "en-US", visual: "🇻🇳", opts: ["I am from Vietnam.", "From Vietnam I am.", "Vietnam am I from."], ans: 0, hint: "Giới thiệu quê hương: I am from Vietnam." }
           ]
         }
       }
@@ -216,16 +248,19 @@
 
     const PAPER_TASKS = {
       g1: [
-        "1. Toán: Đặt tính rồi tính vào vở: 12 + 5; 18 - 4; 10 + 7.",
-        "2. Tiếng Việt: Tập chép 2 dòng câu ngắn trong SGK thật sạch đẹp."
+        "1. Toán HK1: Đặt tính hoặc viết phép tính ra vở: 4 + 6; 10 - 3; 5 + 4; 9 - 2.",
+        "2. Tiếng Việt HK1: Bố/mẹ đọc, con nghe-viết 5 từ (ví dụ: ghế gỗ, con nghé, ngôi sao, cây tre, cánh diều) thật nắn nót."
       ],
       g3: [
-        "1. Toán: Giải bài toán 2 bước tính vào vở (có Tóm tắt, Bài giải, Đáp số).",
-        "2. Tiếng Việt: Viết đoạn văn ngắn 4–5 câu kể về một việc tốt em đã làm."
+        "1. Toán HK1: Đặt tính rồi tính vào vở: 124 × 3; 205 × 4; 84 : 4; 67 : 5. Giải 1 bài toán 2 bước tính (đủ Tóm tắt, Bài giải, Đáp số).",
+        "2. Tiếng Việt HK1: Viết đoạn văn ngắn (5–7 câu) kể về một người bạn hoặc đồ vật em yêu thích (có dùng ít nhất 1 câu so sánh)."
       ]
     };
 
-    const STORAGE_KEY = "dau_truong_nhi_v2";
+    // =========================================================================
+    // 3. TRẠNG THÁI & LƯU TRỮ
+    // =========================================================================
+    const STORAGE_KEY = "dau_truong_nhi_hk1_v3";
     const DEFAULT_STATE = {
       pin: "1234",
       profiles: {
@@ -234,8 +269,8 @@
       },
       activeTimers: { g1: null, g3: null },
       logs: [
-        { time: "Hôm qua", text: "Bé Lớp 3 thắng Đấu Trường Cửu Chương (+20 Xu)" },
-        { time: "Hôm qua", text: "Bé Lớp 1 giải cứu Rồng Nhí (+15 Xu)" }
+        { time: "Hôm qua", text: "Bé Lớp 3 hoàn thành Toán HK1 (+25 Xu)" },
+        { time: "Hôm qua", text: "Bé Lớp 1 hoàn thành Tiếng Việt HK1 (+20 Xu)" }
       ],
       customQuestions: []
     };
@@ -244,10 +279,11 @@
     let view = "home";
     let activeGrade = "g1";
     let activeSubject = "toan";
+    let activeTerm = "hk1"; // hk1 | hk2 (sắp tới)
     let session = null;
     let tvFocusIdx = 0;
     let buddyMood = "idle";
-    let buddyLine = "Chào hai bạn nhỏ! Chọn một thử thách để kiếm Xu mở YouTube nào!";
+    let buddyLine = "Sẵn sàng ôn thi Cuối Học Kỳ 1 chưa nào!";
 
     function loadState() {
       try {
@@ -332,7 +368,21 @@
       root.addEventListener("click", handler);
     }
 
+    // =========================================================================
+    // 4. LOGIC CHƠI GAME & ĐỀ THI THỬ TỔNG HỢP
+    // =========================================================================
     function getMission(grade, subject) {
+      if (subject === "tonghop") {
+        const t = MISSIONS[grade].toan.questions.slice(0, 3);
+        const tv = MISSIONS[grade].tiengviet.questions.slice(0, 3);
+        const ta = MISSIONS[grade].tienganh.questions.slice(0, 2);
+        return {
+          title: grade === "g1" ? "Thi Thử Cuối HK1 (Lớp 1)" : "Thi Thử Cuối HK1 (Lớp 3)",
+          buddy: "🏆",
+          storyReward: "Xuất sắc! Bạn đã hoàn thành bài Thi Thử Tổng Hợp 3 môn Cuối Kỳ 1 và sẵn sàng bước vào phòng thi thật!",
+          questions: [...t, ...tv, ...ta]
+        };
+      }
       const base = MISSIONS[grade][subject];
       const extra = (state.customQuestions || []).filter(q => q.grade === grade && q.subject === subject);
       return { ...base, questions: [...base.questions, ...extra] };
@@ -346,7 +396,7 @@
       session = { mission: m, idx: 0, correct: 0, combo: 0, coinsEarned: 0, answered: false, selectedOpt: null, finished: false };
       tvFocusIdx = 0;
       buddyMood = "idle";
-      buddyLine = `Cùng bắt đầu "${m.title}" nào!`;
+      buddyLine = `Cùng chinh phục "${m.title}" nào!`;
       view = "quiz";
       render();
       if (grade === "g1" && m.questions[0]?.speak) {
@@ -371,8 +421,8 @@
         playSfx("err");
         session.combo = 0;
         buddyMood = "sad";
-        buddyLine = "Suýt đúng rồi! Xem gợi ý bên dưới để lần sau lấy trọn điểm nhé!";
-        const subj = activeSubject === "toan" ? "Toán" : activeSubject === "tiengviet" ? "Tiếng Việt" : "Tiếng Anh";
+        buddyLine = "Suýt đúng rồi! Xem gợi ý bên dưới để đi thi không bị nhầm nhé!";
+        const subj = activeSubject === "toan" ? "Toán" : activeSubject === "tiengviet" ? "Tiếng Việt" : activeSubject === "tienganh" ? "Tiếng Anh" : "Tổng hợp HK1";
         const wt = state.profiles[activeGrade].wrongTopics;
         if (!wt.includes(subj)) wt.push(subj);
         saveState();
@@ -397,7 +447,7 @@
         playSfx("win");
         const prof = state.profiles[activeGrade];
         prof.coins += session.coinsEarned;
-        state.logs.unshift({ time: "Vừa xong", text: `${prof.name} hoàn thành "${session.mission.title}" (+${session.coinsEarned} Xu)` });
+        state.logs.unshift({ time: "Vừa xong", text: `${prof.name} xong "${session.mission.title}" (${session.correct}/${session.mission.questions.length} câu, +${session.coinsEarned} Xu)` });
         state.logs = state.logs.slice(0, 15);
         saveState();
         session.finished = true;
@@ -430,6 +480,9 @@
       }
     }, 1000);
 
+    // =========================================================================
+    // 5. RENDER GIAO DIỆN
+    // =========================================================================
     function renderTopBar() {
       const p1 = state.profiles.g1;
       const p3 = state.profiles.g3;
@@ -438,12 +491,12 @@
           <div class="flex items-center gap-2.5 min-w-0">
             <button data-nav="home" class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xl flex items-center justify-center shrink-0 active:scale-95">🏆</button>
             <div class="min-w-0">
-              <div class="font-extrabold text-sm sm:text-base truncate">Đấu Trường Nhí 2026</div>
-              <div class="text-xs text-[var(--muted-foreground)] truncate">Vừa chơi phiêu lưu, vừa gom Xu mở YouTube</div>
+              <div class="font-extrabold text-sm sm:text-base truncate">Đấu Trường Nhí • SGK 2026</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">Lộ trình Ôn thi Cuối Học Kỳ 1 (Tuần 1–18)</div>
             </div>
           </div>
           <div class="flex items-center gap-1.5">
-            <button data-action="toggle-sound" class="px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">${soundEnabled ? "🔊 Tiếng: Bật" : "🔇 Tiếng: Tắt"}</button>
+            <button data-action="toggle-sound" class="px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">${soundEnabled ? "🔊 Tiếng" : "🔇 Tắt"}</button>
             <button data-nav="rewards" class="px-2.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">🎁 Đổi TV/iPad</button>
             <button data-action="open-parent" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">👨‍👩‍👧‍👦 Bố Mẹ</button>
           </div>
@@ -466,49 +519,77 @@
       const rem3 = formatRemaining(state.activeTimers.g3);
       return `
         <div class="space-y-3 anim-pop">
-          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex items-center gap-3">
-            <div class="text-4xl anim-float shrink-0">🦉</div>
-            <div class="text-xs sm:text-sm leading-relaxed">
-              <div class="font-bold text-[var(--primary)]">Cú Mèo Nhiệm Vụ:</div>
-              <div>"Làm 1 chặng phiêu lưu để gom <strong>15–25 Xu</strong> và mở khóa YouTube trên iPad hoặc TV Samsung nha!"</div>
-            </div>
+          <!-- Chọn Học Kỳ -->
+          <div class="flex items-center gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5">
+            <button data-term="hk1" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold ${activeTerm === 'hk1' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
+              📚 Học Kỳ 1 (Đang ôn thi)
+            </button>
+            <button data-term="hk2" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold ${activeTerm === 'hk2' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
+              🌱 Học Kỳ 2 (Sắp mở)
+            </button>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
-              <div>
-                <div class="text-xs text-[var(--muted-foreground)]">YouTube trên iPad (Lớp 1)</div>
-                <div id="timer-g1" class="text-xs sm:text-sm font-bold ${rem1 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${rem1 ? `▶️ Đang mở: ${rem1}` : "🔒 Đang khóa YouTube"}</div>
-              </div>
-              <button data-nav="rewards" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">Mở khóa</button>
+
+          ${activeTerm === "hk2" ? `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 text-center space-y-2.5">
+              <div class="text-4xl">📖</div>
+              <h3 class="font-extrabold text-base">Lộ trình Học Kỳ 2 (Tuần 19–35)</h3>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                Khi bước sang Học kỳ 2, bố mẹ tải file PDF SGK Tập 2 từ <strong>taphuan.nxbgd.vn</strong> gửi vào trợ lý AI để tự động mở khóa toàn bộ bộ đề Tuần 19–35 cho 2 bé!
+              </p>
+              <button data-term="hk1" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">← Quay lại ôn Cuối Kỳ 1</button>
             </div>
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
-              <div>
-                <div class="text-xs text-[var(--muted-foreground)]">YouTube trên TV Samsung (Lớp 3)</div>
-                <div id="timer-g3" class="text-xs sm:text-sm font-bold ${rem3 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${rem3 ? `▶️ Đang mở: ${rem3}` : "🔒 Đang khóa YouTube"}</div>
-              </div>
-              <button data-nav="rewards" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">Mở khóa</button>
-            </div>
-          </div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🐣 Bé Lớp 1 (iPad)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Có giọng đọc</span></div>
-              <div class="space-y-2">
-                <button data-start-grade="g1" data-start-subject="toan" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🐲 Giải cứu Rồng Nhí (Toán)</span><span>Chơi →</span></button>
-                <button data-start-grade="g1" data-start-subject="tiengviet" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🦊 Khu Rừng Ghép Vần (T.Việt)</span><span>Chơi →</span></button>
-                <button data-start-grade="g1" data-start-subject="tienganh" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🐼 Chuyến Tàu Tiếng Anh</span><span>Chơi →</span></button>
-                <button data-paper="g1" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-bold flex justify-between items-center"><span>✏️ Nhiệm vụ Vở giấy (+20 Xu)</span><span>Mở →</span></button>
+          ` : `
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex items-center gap-3">
+              <div class="text-4xl anim-float shrink-0">🦉</div>
+              <div class="text-xs sm:text-sm leading-relaxed">
+                <div class="font-bold text-[var(--primary)]">Cú Mèo Mùa Thi:</div>
+                <div>"Hoàn thành 1 chặng ôn thi Cuối HK1 để gom Xu mở YouTube trên iPad hoặc TV Samsung nha!"</div>
               </div>
             </div>
-            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🦁 Bé Lớp 3 (TV)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Remote TV</span></div>
-              <div class="space-y-2">
-                <button data-start-grade="g3" data-start-subject="toan" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🤖 Đấu Trường Cửu Chương (Toán)</span><span>Chơi →</span></button>
-                <button data-start-grade="g3" data-start-subject="tiengviet" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🦉 Thợ Săn Lỗi Chính Tả (T.Việt)</span><span>Chơi →</span></button>
-                <button data-start-grade="g3" data-start-subject="tienganh" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🚀 Phi Hành Gia Tiếng Anh</span><span>Chơi →</span></button>
-                <button data-paper="g3" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-bold flex justify-between items-center"><span>📝 Nhiệm vụ Vở giấy (+20 Xu)</span><span>Mở →</span></button>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">YouTube trên iPad (Lớp 1)</div>
+                  <div id="timer-g1" class="text-xs sm:text-sm font-bold ${rem1 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${rem1 ? `▶️ Đang mở: ${rem1}` : "🔒 Đang khóa YouTube"}</div>
+                </div>
+                <button data-nav="rewards" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">Mở khóa</button>
+              </div>
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+                <div>
+                  <div class="text-xs text-[var(--muted-foreground)]">YouTube trên TV Samsung (Lớp 3)</div>
+                  <div id="timer-g3" class="text-xs sm:text-sm font-bold ${rem3 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${rem3 ? `▶️ Đang mở: ${rem3}` : "🔒 Đang khóa YouTube"}</div>
+                </div>
+                <button data-nav="rewards" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">Mở khóa</button>
               </div>
             </div>
-          </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <!-- LỚP 1 -->
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🐣 Bé Lớp 1 (iPad)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Cuối HK1</span></div>
+                <div class="space-y-2">
+                  <button data-start-grade="g1" data-start-subject="tonghop" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🏆 Thi Thử Tổng Hợp HK1 (8 câu)</span><span>Thi →</span></button>
+                  <button data-start-grade="g1" data-start-subject="toan" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🐲 Toán HK1 (8 câu)</span><span>Ôn →</span></button>
+                  <button data-start-grade="g1" data-start-subject="tiengviet" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🦊 Tiếng Việt HK1 (8 câu)</span><span>Ôn →</span></button>
+                  <button data-start-grade="g1" data-start-subject="tienganh" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🐼 Tiếng Anh HK1 (6 câu)</span><span>Ôn →</span></button>
+                  <button data-paper="g1" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-bold flex justify-between items-center"><span>✏️ Thực chiến Vở giấy (+20 Xu)</span><span>Mở →</span></button>
+                </div>
+              </div>
+
+              <!-- LỚP 3 -->
+              <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🦁 Bé Lớp 3 (TV)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Cuối HK1</span></div>
+                <div class="space-y-2">
+                  <button data-start-grade="g3" data-start-subject="tonghop" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🏆 Thi Thử Tổng Hợp HK1 (8 câu)</span><span>Thi →</span></button>
+                  <button data-start-grade="g3" data-start-subject="toan" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🤖 Toán HK1 (9 câu)</span><span>Ôn →</span></button>
+                  <button data-start-grade="g3" data-start-subject="tiengviet" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🦉 Tiếng Việt HK1 (8 câu)</span><span>Ôn →</span></button>
+                  <button data-start-grade="g3" data-start-subject="tienganh" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🚀 Tiếng Anh HK1 (7 câu)</span><span>Ôn →</span></button>
+                  <button data-paper="g3" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-bold flex justify-between items-center"><span>📝 Thực chiến Vở giấy (+20 Xu)</span><span>Mở →</span></button>
+                </div>
+              </div>
+            </div>
+          `}
         </div>
       `;
     }
@@ -522,7 +603,7 @@
             <div class="text-5xl anim-joy">${m.buddy}</div>
             <h2 class="text-xl font-extrabold">Chiến thắng "${m.title}"!</h2>
             <div class="p-4 rounded-2xl bg-[var(--secondary)] border border-[var(--border)] text-left space-y-1.5">
-              <div class="text-xs font-bold text-[var(--primary)]">🎬 THẺ TRUYỆN VUI VỪA MỞ KHÓA:</div>
+              <div class="text-xs font-bold text-[var(--primary)]">🎬 THẺ TRUYỆN & BÍ KÍP THI HK1:</div>
               <p class="text-sm leading-relaxed">${m.storyReward}</p>
             </div>
             <div class="flex justify-center gap-4 text-sm font-bold">
@@ -544,8 +625,8 @@
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-5 space-y-3.5 anim-pop">
           <div class="flex items-center justify-between gap-2">
             <button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">← Thoát</button>
-            <div class="text-xs font-bold text-[var(--muted-foreground)]">${m.title} (${session.idx + 1}/${m.questions.length})</div>
-            <div class="text-xs font-extrabold text-[var(--warning)]">${session.combo >= 2 ? `🔥x${session.combo} ` : ""}+${session.coinsEarned} 🪙</div>
+            <div class="text-xs font-bold text-[var(--muted-foreground)] truncate">${m.title} (${session.idx + 1}/${m.questions.length})</div>
+            <div class="text-xs font-extrabold text-[var(--warning)] shrink-0">${session.combo >= 2 ? `🔥x${session.combo} ` : ""}+${session.coinsEarned} 🪙</div>
           </div>
           <div class="relative pt-4">
             <div class="w-full h-3 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full bg-[var(--primary)] transition-all duration-300" style="width: ${pct}%"></div></div>
@@ -583,7 +664,7 @@
           ${session.answered ? `
             <div class="p-3.5 rounded-xl border ${session.selectedOpt === q.ans ? 'border-[var(--success)]' : 'border-[var(--warning)]'} flex flex-wrap items-center justify-between gap-2.5">
               <div class="text-xs space-y-0.5 flex-1 min-w-0">
-                <div class="font-bold">${session.selectedOpt === q.ans ? "✅ Tuyệt vời!" : "💡 Gợi ý nhỏ:"}</div>
+                <div class="font-bold">${session.selectedOpt === q.ans ? "✅ Tuyệt vời!" : "💡 Gợi ý ôn thi:"}</div>
                 <div class="text-[var(--muted-foreground)]">${q.hint}</div>
               </div>
               <button data-action="next-q" class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs sm:text-sm shrink-0">${session.idx + 1 < m.questions.length ? "Tiếp tục →" : "Mở rương 💎"}</button>
@@ -599,7 +680,7 @@
       return `
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5 anim-pop">
           <div class="flex items-center justify-between"><button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">← Quay lại</button><span class="text-xs font-bold text-[var(--warning)]">Thưởng: +20 🪙</span></div>
-          <h2 class="text-lg font-extrabold">✏️ Nhiệm vụ Vở giấy — ${prof.name}</h2>
+          <h2 class="text-lg font-extrabold">✏️ Thực chiến Vở giấy Cuối HK1 — ${prof.name}</h2>
           <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-sm">${tasks.map(t => `<div>${t}</div>`).join("")}</div>
           <button data-action="approve-paper" class="w-full py-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">👨‍👩‍👧‍👦 Con đã viết xong — Bố/Mẹ nhập PIN duyệt +20 Xu</button>
         </div>
@@ -689,7 +770,11 @@
       ensureAudio();
       const btn = e.target.closest("button");
       if (!btn) return;
-      if (btn.dataset.nav) {
+      if (btn.dataset.term) {
+        playSfx("tap");
+        activeTerm = btn.dataset.term;
+        render();
+      } else if (btn.dataset.nav) {
         playSfx("tap");
         view = btn.dataset.nav;
         if (view === "home") session = null;
