@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>Đấu Trường Học Tập Tại Gia — Lớp 1 & Lớp 3</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --foreground: #0f172a;
+      --card: #ffffff;
+      --card-border: #e2e8f0;
+      --border: #cbd5e1;
+      --muted-foreground: #64748b;
+      --primary: #4f46e5;
+      --primary-foreground: #ffffff;
+      --secondary: #f1f5f9;
+      --secondary-foreground: #0f172a;
+      --warning: #d97706;
+      --success: #16a34a;
+      --error: #dc2626;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #0b1120;
+        --foreground: #f8fafc;
+        --card: #1e293b;
+        --card-border: #334155;
+        --border: #334155;
+        --muted-foreground: #94a3b8;
+        --primary: #6366f1;
+        --primary-foreground: #ffffff;
+        --secondary: #0f172a;
+        --secondary-foreground: #f8fafc;
+        --warning: #f59e0b;
+        --success: #22c55e;
+        --error: #ef4444;
+      }
+    }
+    * { -webkit-tap-highlight-color: transparent; }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes bounceJoy {
+      0%, 100% { transform: scale(1) translateY(0); }
+      30% { transform: scale(1.12) translateY(-10px) rotate(-3deg); }
+      60% { transform: scale(1.08) translateY(-4px) rotate(3deg); }
+    }
+    @keyframes shakeGentle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .anim-float { animation: floatSlow 2.6s ease-in-out infinite; }
+    .anim-joy { animation: bounceJoy 0.55s ease-out; }
+    .anim-shake { animation: shakeGentle 0.35s ease-in-out; }
+    .anim-pop { animation: popIn 0.22s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen select-none font-sans">
+  <div id="app" class="max-w-3xl mx-auto px-3 sm:px-5 py-3 pb-10 space-y-3"></div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    let audioCtx = null;
+    let soundEnabled = true;
+
+    function ensureAudio(cb) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().then(() => { if (cb) cb(); }).catch(() => {});
+        } else {
+          if (cb) cb();
+        }
+      } catch {}
+    }
+
+    function playSfx(type) {
+      ensureAudio(() => {
+        try {
+          const now = audioCtx.currentTime;
+          const playNote = (freq, start, dur, wave = "sine", vol = 0.18) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = wave;
+            osc.frequency.setValueAtTime(freq, now + start);
+            gain.gain.setValueAtTime(vol, now + start);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + start);
+            osc.stop(now + start + dur);
+          };
+
+          if (type === "tap") {
+            playNote(580, 0, 0.06, "sine", 0.09);
+          } else if (type === "ok") {
+            playNote(523.25, 0, 0.12, "triangle", 0.2);
+            playNote(659.25, 0.08, 0.12, "triangle", 0.2);
+            playNote(783.99, 0.16, 0.22, "triangle", 0.22);
+          } else if (type === "err") {
+            playNote(260, 0, 0.14, "sine", 0.15);
+            playNote(200, 0.11, 0.2, "sine", 0.15);
+          } else if (type === "win") {
+            [523, 659, 784, 1046, 1318].forEach((f, i) => {
+              playNote(f, i * 0.08, 0.25, "triangle", 0.2);
+            });
+          }
+        } catch {}
+      });
+    }
+
+    function speakText(text, lang = "vi-VN") {
+      try {
+        if (!("speechSynthesis" in window)) return false;
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = lang.startsWith("en") ? 0.88 : 0.95;
+        window.speechSynthesis.speak(u);
+        return true;
+      } catch {
+        return false;
+      }
+    }
+
+    const MISSIONS = {
+      g1: {
+        toan: {
+          title: "Giải Cứu Rồng Nhí",
+          buddy: "🐲",
+          storyReward: "Rồng Nhí đã bay lên khỏi hang tối và tặng bạn 1 viên Ngọc Lửa! Bạn có biết: Số 10 là số bé nhất có 2 chữ số đấy!",
+          questions: [
+            { q: "7 + 5 bằng mấy nhỉ?", speak: "7 cộng 5 bằng mấy nhỉ?", visual: "🍎🍎🍎🍎🍎🍎🍎 + 🍏🍏🍏🍏🍏", opts: ["11", "12", "13", "14"], ans: 1, hint: "Tách 5 thành 3 và 2: 7 + 3 = 10, thêm 2 là 12!" },
+            { q: "Điền dấu đúng: 14 ... 19", speak: "14 như thế nào so với 19?", visual: "14  [ ? ]  19", opts: ["> Lớn hơn", "< Bé hơn", "= Bằng"], ans: 1, hint: "14 đứng trước 19 nên 14 bé hơn 19." },
+            { q: "Phép tính nào bằng 10?", speak: "Phép tính nào có kết quả bằng 10?", visual: "🎯 Mục tiêu: 10", opts: ["16 - 5", "4 + 6", "12 - 3", "8 + 3"], ans: 1, hint: "4 cộng 6 bằng 10!" },
+            { q: "Có 9 cái kẹo, ăn 3 cái. Còn mấy cái?", speak: "Có 9 cái kẹo, bé ăn mất 3 cái. Hỏi còn mấy cái?", visual: "🍬×9  ➡️  😋3", opts: ["5 cái", "6 cái", "7 cái"], ans: 1, hint: "9 trừ 3 bằng 6 cái kẹo." },
+            { q: "Viên xúc xắc có dạng khối gì?", speak: "Viên xúc xắc có dạng khối gì?", visual: "🎲", opts: ["Khối lập phương", "Hình tròn", "Hình tam giác"], ans: 0, hint: "Xúc xắc có 6 mặt vuông gọi là khối lập phương." }
+          ]
+        },
+        tiengviet: {
+          title: "Khu Rừng Ghép Vần",
+          buddy: "🦊",
+          storyReward: "Cáo Thông Minh đã tìm thấy chiếc chìa khóa chữ cái! Nhớ nhé: 'k, gh, ngh' chỉ thích đi cùng e, ê, i thôi!",
+          questions: [
+            { q: "Chọn chữ đúng: ...on ...á", speak: "Chọn chữ đúng cho từ con cá.", visual: "🐟  ...on  ...á", opts: ["c (con cá)", "k (kon ká)"], ans: 0, hint: "Trước o và a ta dùng chữ c: con cá." },
+            { q: "Từ nào viết ĐÚNG chính tả?", speak: "Từ nào viết đúng chính tả: ghế gỗ hay gế gỗ?", visual: "🪑", opts: ["gế gỗ", "ghế gỗ", "ghế gổ"], ans: 1, hint: "Trước ê dùng gh: ghế gỗ." },
+            { q: "Điền âm đầu: ...ôi sao", speak: "Điền âm đầu đúng cho từ ngôi sao.", visual: "⭐  ...ôi sao", opts: ["ng (ngôi sao)", "ngh (nghôi sao)"], ans: 0, hint: "Trước ô dùng ng đơn: ngôi sao." },
+            { q: "Từ nào có vần 'oa'?", speak: "Chọn từ có tiếng chứa vần oa.", visual: "🌸", opts: ["bông hoa", "cái bàn", "quyển sách"], ans: 0, hint: "Tiếng 'hoa' có vần oa!" }
+          ]
+        },
+        tienganh: {
+          title: "Chuyến Tàu Tiếng Anh",
+          buddy: "🐼",
+          storyReward: "Gấu Trúc vỗ tay khen bạn phát âm siêu chuẩn! Hôm nay bạn đã nạp thêm 4 từ vựng mới rồi!",
+          questions: [
+            { q: "Nghe và chọn: 'Cat'", speak: "Cat", speakLang: "en-US", visual: "🔊 Bấm loa nghe", opts: ["🐱 Con mèo", "🐶 Con chó", "🐦 Con chim"], ans: 0, hint: "'Cat' là con mèo!" },
+            { q: "Nghe và chọn màu: 'Red'", speak: "Red", speakLang: "en-US", visual: "🎨", opts: ["🔵 Xanh dương", "🔴 Màu đỏ", "🟡 Màu vàng"], ans: 1, hint: "'Red' là màu đỏ." },
+            { q: "Số 'Five' là số mấy?", speak: "Five", speakLang: "en-US", visual: "✋", opts: ["3", "4", "5", "6"], ans: 2, hint: "One, Two, Three, Four, Five = 5!" },
+            { q: "Nghe và chọn: 'Book'", speak: "Book", speakLang: "en-US", visual: "🎒", opts: ["✏️ Bút chì", "📖 Quyển sách", "📏 Thước kẻ"], ans: 1, hint: "'Book' là quyển sách." }
+          ]
+        }
+      },
+      g3: {
+        toan: {
+          title: "Đấu Trường Cửu Chương",
+          buddy: "🤖",
+          storyReward: "Robot Siêu Trí Tuệ đã nâng cấp động cơ! Mẹo nhớ bảng nhân 9: tổng hai chữ số của kết quả luôn bằng 9 (ví dụ 9×4=36, 3+6=9)!",
+          questions: [
+            { q: "Phản xạ nhanh: 7 × 8 = ?", speak: "7 nhân 8 bằng bao nhiêu?", visual: "⚡ 7 × 8", opts: ["54", "56", "58", "63"], ans: 1, hint: "7 × 8 = 56." },
+            { q: "Tìm x biết: x : 6 = 14", speak: "Tìm x biết x chia 6 bằng 14.", visual: "x ÷ 6 = 14", opts: ["20", "74", "84", "94"], ans: 2, hint: "Số bị chia = Thương × Số chia = 14 × 6 = 84." },
+            { q: "Tính: 24 + 16 × 3", speak: "Tính 24 cộng 16 nhân 3.", visual: "24 + 16 × 3 = ?", opts: ["120", "72", "62", "82"], ans: 1, hint: "Nhân trước: 16 × 3 = 48, rồi 24 + 48 = 72." },
+            { q: "Hình chữ nhật dài 12 cm, rộng 8 cm. Chu vi là:", speak: "Tính chu vi hình chữ nhật dài 12, rộng 8.", visual: "▭  12 cm × 8 cm", opts: ["20 cm", "40 cm", "96 cm", "32 cm"], ans: 1, hint: "(12 + 8) × 2 = 40 cm." },
+            { q: "Lan có 25 vở, Minh gấp 3 lần Lan. Cả hai có:", speak: "Lan có 25 quyển vở, Minh gấp 3 lần Lan. Hỏi cả hai có bao nhiêu?", visual: "📚 Toán 2 bước", opts: ["75 quyển", "100 quyển", "50 quyển"], ans: 1, hint: "Minh có 25×3=75. Cả hai có 25+75=100 quyển." }
+          ]
+        },
+        tiengviet: {
+          title: "Thợ Săn Lỗi Chính Tả",
+          buddy: "🦉",
+          storyReward: "Cú Mèo Tinh Mắt trao cho bạn Huy hiệu Nhà Văn Nhí! Dùng phép so sánh sẽ giúp bài văn của bạn sinh động hơn gấp bội.",
+          questions: [
+            { q: "Câu nào viết ĐÚNG chính tả hoàn toàn?", speak: "Chọn câu viết đúng chính tả.", visual: "🐛 Bắt sâu chính tả", opts: ["Sương sớm long lanh trên lá.", "Xương sớm long lanh trên lá.", "Sương sớm nong nanh trên lá."], ans: 0, hint: "'Sương sớm' (s) và 'long lanh' (l)." },
+            { q: "Trong câu 'Mèo đang nằm sưởi nắng', từ chỉ HOẠT ĐỘNG là:", speak: "Tìm từ chỉ hoạt động trong câu Mèo đang nằm sưởi nắng.", visual: "🐱☀️", opts: ["mèo", "nằm sưởi nắng", "nắng"], ans: 1, hint: "'nằm sưởi nắng' là hoạt động." },
+            { q: "Câu nào có biện pháp SO SÁNH?", speak: "Câu nào có biện pháp so sánh?", visual: "✨ Tu từ", opts: ["Trăng tròn như chiếc đĩa bạc.", "Đêm nay trăng rất sáng.", "Trăng tỏa sáng xuống sân."], ans: 0, hint: "Có từ so sánh 'như'." },
+            { q: "Cuối câu 'Ôi, hoa đẹp quá!' dùng dấu gì?", speak: "Cuối câu Ôi hoa đẹp quá dùng dấu gì?", visual: "🌹", opts: ["Dấu chấm (.)", "Dấu hỏi (?)", "Dấu chấm than (!)"], ans: 2, hint: "Câu cảm dùng dấu chấm than (!)." }
+          ]
+        },
+        tienganh: {
+          title: "Phi Hành Gia Giao Tiếp",
+          buddy: "🚀",
+          storyReward: "Tàu vũ trụ đã hạ cánh an toàn xuống Sao Hỏa! Bạn đã sẵn sàng cho bài thi Tiếng Anh lớp 3 rồi!",
+          questions: [
+            { q: "Bạn hỏi: 'What is your hobby?' — Em đáp:", speak: "What is your hobby?", speakLang: "en-US", visual: "💬", opts: ["I'm nine years old.", "I like swimming.", "Nice to meet you."], ans: 1, hint: "'Hobby' là sở thích → I like swimming." },
+            { q: "Điền từ: 'Is this your ...?' (thước kẻ)", speak: "Is this your ruler?", speakLang: "en-US", visual: "📏", opts: ["pencil", "rubber", "ruler", "book"], ans: 2, hint: "Thước kẻ là 'ruler'." },
+            { q: "Nghĩa của 'Living room' là gì?", speak: "Living room", speakLang: "en-US", visual: "🛋️", opts: ["Phòng ngủ", "Phòng khách", "Nhà bếp"], ans: 1, hint: "'Living room' là phòng khách." },
+            { q: "Sắp xếp câu: 'from / am / I / Vietnam'", speak: "I am from Vietnam", speakLang: "en-US", visual: "🇻🇳", opts: ["I am from Vietnam.", "From Vietnam I am.", "Vietnam am I from."], ans: 0, hint: "I am from Vietnam." }
+          ]
+        }
+      }
+    };
+
+    const PAPER_TASKS = {
+      g1: [
+        "1. Toán: Đặt tính rồi tính vào vở: 12 + 5; 18 - 4; 10 + 7.",
+        "2. Tiếng Việt: Tập chép 2 dòng câu ngắn trong SGK thật sạch đẹp."
+      ],
+      g3: [
+        "1. Toán: Giải bài toán 2 bước tính vào vở (có Tóm tắt, Bài giải, Đáp số).",
+        "2. Tiếng Việt: Viết đoạn văn ngắn 4–5 câu kể về một việc tốt em đã làm."
+      ]
+    };
+
+    const STORAGE_KEY = "dau_truong_nhi_v2";
+    const DEFAULT_STATE = {
+      pin: "1234",
+      profiles: {
+        g1: { name: "Bé Lớp 1", device: "iPad", coins: 25, streak: 3, wrongTopics: [] },
+        g3: { name: "Bé Lớp 3", device: "TV Samsung", coins: 30, streak: 4, wrongTopics: [] }
+      },
+      activeTimers: { g1: null, g3: null },
+      logs: [
+        { time: "Hôm qua", text: "Bé Lớp 3 thắng Đấu Trường Cửu Chương (+20 Xu)" },
+        { time: "Hôm qua", text: "Bé Lớp 1 giải cứu Rồng Nhí (+15 Xu)" }
+      ],
+      customQuestions: []
+    };
+
+    let state = loadState();
+    let view = "home";
+    let activeGrade = "g1";
+    let activeSubject = "toan";
+    let session = null;
+    let tvFocusIdx = 0;
+    let buddyMood = "idle";
+    let buddyLine = "Chào hai bạn nhỏ! Chọn một thử thách để kiếm Xu mở YouTube nào!";
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        return { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function showToast(msg) {
+      const root = document.getElementById("toast-root");
+      root.innerHTML = `<div class="px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-bold shadow-lg anim-pop">${msg}</div>`;
+      setTimeout(() => { root.innerHTML = ""; }, 2600);
+    }
+
+    function openPinModal(title, onSuccess) {
+      let entered = "";
+      const root = document.getElementById("modal-root");
+      const drawModal = () => {
+        const dots = [0, 1, 2, 3].map(i =>
+          `<div class="w-4 h-4 rounded-full border-2 border-[var(--primary)] ${i < entered.length ? 'bg-[var(--primary)]' : 'bg-transparent'}"></div>`
+        ).join("");
+        root.innerHTML = `
+          <div class="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 w-full max-w-xs space-y-4 anim-pop">
+              <div class="text-center space-y-1">
+                <div class="text-2xl">🔐</div>
+                <h3 class="font-bold text-base">${title}</h3>
+                <p class="text-xs text-[var(--muted-foreground)]">Mã PIN mặc định: <strong>${state.pin}</strong></p>
+              </div>
+              <div class="flex justify-center gap-3 py-1">${dots}</div>
+              <div class="grid grid-cols-3 gap-2">
+                ${[1,2,3,4,5,6,7,8,9].map(n => `
+                  <button data-pin-key="${n}" class="py-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-lg active:scale-95">${n}</button>
+                `).join("")}
+                <button data-pin-action="cancel" class="py-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">Hủy</button>
+                <button data-pin-key="0" class="py-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-lg active:scale-95">0</button>
+                <button data-pin-action="del" class="py-3 rounded-xl bg-[var(--background)] border border-[var(--border)] text-xs font-bold">⌫ Xóa</button>
+              </div>
+            </div>
+          </div>
+        `;
+      };
+      drawModal();
+      const handler = (e) => {
+        const keyBtn = e.target.closest("[data-pin-key]");
+        const actBtn = e.target.closest("[data-pin-action]");
+        if (keyBtn) {
+          playSfx("tap");
+          if (entered.length < 4) { entered += keyBtn.dataset.pinKey; drawModal(); }
+          if (entered.length === 4) {
+            setTimeout(() => {
+              if (entered === state.pin) {
+                root.removeEventListener("click", handler);
+                root.innerHTML = "";
+                onSuccess();
+              } else {
+                playSfx("err");
+                showToast("❌ Sai mã PIN rồi!");
+                entered = "";
+                drawModal();
+              }
+            }, 120);
+          }
+        } else if (actBtn) {
+          playSfx("tap");
+          if (actBtn.dataset.pinAction === "cancel") {
+            root.removeEventListener("click", handler);
+            root.innerHTML = "";
+          } else if (actBtn.dataset.pinAction === "del") {
+            entered = entered.slice(0, -1);
+            drawModal();
+          }
+        }
+      };
+      root.addEventListener("click", handler);
+    }
+
+    function getMission(grade, subject) {
+      const base = MISSIONS[grade][subject];
+      const extra = (state.customQuestions || []).filter(q => q.grade === grade && q.subject === subject);
+      return { ...base, questions: [...base.questions, ...extra] };
+    }
+
+    function startMission(grade, subject) {
+      playSfx("tap");
+      activeGrade = grade;
+      activeSubject = subject;
+      const m = getMission(grade, subject);
+      session = { mission: m, idx: 0, correct: 0, combo: 0, coinsEarned: 0, answered: false, selectedOpt: null, finished: false };
+      tvFocusIdx = 0;
+      buddyMood = "idle";
+      buddyLine = `Cùng bắt đầu "${m.title}" nào!`;
+      view = "quiz";
+      render();
+      if (grade === "g1" && m.questions[0]?.speak) {
+        speakText(m.questions[0].speak, m.questions[0].speakLang || "vi-VN");
+      }
+    }
+
+    function handleAnswer(optIdx) {
+      if (!session || session.answered) return;
+      const q = session.mission.questions[session.idx];
+      session.answered = true;
+      session.selectedOpt = optIdx;
+      if (optIdx === q.ans) {
+        playSfx("ok");
+        session.correct += 1;
+        session.combo += 1;
+        const bonus = session.combo >= 3 ? 2 : 0;
+        session.coinsEarned += 5 + bonus;
+        buddyMood = "joy";
+        buddyLine = session.combo >= 3 ? `🔥 Chuỗi ${session.combo} câu đúng liên tiếp! (+${5 + bonus} Xu)!` : "Hoan hô! Chuẩn không cần chỉnh! +5 Xu!";
+      } else {
+        playSfx("err");
+        session.combo = 0;
+        buddyMood = "sad";
+        buddyLine = "Suýt đúng rồi! Xem gợi ý bên dưới để lần sau lấy trọn điểm nhé!";
+        const subj = activeSubject === "toan" ? "Toán" : activeSubject === "tiengviet" ? "Tiếng Việt" : "Tiếng Anh";
+        const wt = state.profiles[activeGrade].wrongTopics;
+        if (!wt.includes(subj)) wt.push(subj);
+        saveState();
+      }
+      render();
+    }
+
+    function handleNext() {
+      playSfx("tap");
+      if (!session) return;
+      if (session.idx + 1 < session.mission.questions.length) {
+        session.idx += 1;
+        session.answered = false;
+        session.selectedOpt = null;
+        tvFocusIdx = 0;
+        buddyMood = "idle";
+        buddyLine = "Câu tiếp theo xuất hiện rồi đây!";
+        render();
+        const q = session.mission.questions[session.idx];
+        if (activeGrade === "g1" && q?.speak) speakText(q.speak, q.speakLang || "vi-VN");
+      } else {
+        playSfx("win");
+        const prof = state.profiles[activeGrade];
+        prof.coins += session.coinsEarned;
+        state.logs.unshift({ time: "Vừa xong", text: `${prof.name} hoàn thành "${session.mission.title}" (+${session.coinsEarned} Xu)` });
+        state.logs = state.logs.slice(0, 15);
+        saveState();
+        session.finished = true;
+        buddyMood = "joy";
+        buddyLine = "Tuyệt vời! Bạn đã mở khóa thẻ câu chuyện bí mật!";
+        render();
+      }
+    }
+
+    function formatRemaining(endTs) {
+      if (!endTs) return null;
+      const diff = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
+      if (diff <= 0) return null;
+      return `${String(Math.floor(diff / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
+    }
+
+    setInterval(() => {
+      let active = false;
+      ["g1", "g3"].forEach((g) => {
+        if (state.activeTimers[g]) {
+          if (Date.now() >= state.activeTimers[g]) { state.activeTimers[g] = null; saveState(); }
+          else active = true;
+        }
+      });
+      if (active && (view === "home" || view === "rewards")) {
+        const t1 = document.getElementById("timer-g1");
+        const t3 = document.getElementById("timer-g3");
+        if (t1) t1.textContent = formatRemaining(state.activeTimers.g1) ? `▶️ Đang mở: ${formatRemaining(state.activeTimers.g1)}` : "🔒 Đang khóa YouTube";
+        if (t3) t3.textContent = formatRemaining(state.activeTimers.g3) ? `▶️ Đang mở: ${formatRemaining(state.activeTimers.g3)}` : "🔒 Đang khóa YouTube";
+      }
+    }, 1000);
+
+    function renderTopBar() {
+      const p1 = state.profiles.g1;
+      const p3 = state.profiles.g3;
+      return `
+        <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button data-nav="home" class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xl flex items-center justify-center shrink-0 active:scale-95">🏆</button>
+            <div class="min-w-0">
+              <div class="font-extrabold text-sm sm:text-base truncate">Đấu Trường Nhí 2026</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">Vừa chơi phiêu lưu, vừa gom Xu mở YouTube</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button data-action="toggle-sound" class="px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">${soundEnabled ? "🔊 Tiếng: Bật" : "🔇 Tiếng: Tắt"}</button>
+            <button data-nav="rewards" class="px-2.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">🎁 Đổi TV/iPad</button>
+            <button data-action="open-parent" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">👨‍👩‍👧‍👦 Bố Mẹ</button>
+          </div>
+        </header>
+        <div class="grid grid-cols-2 gap-2">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0"><div class="text-xs text-[var(--muted-foreground)] truncate">📱 ${p1.device}</div><div class="font-bold text-sm truncate">${p1.name}</div></div>
+            <div class="text-right shrink-0"><div class="font-extrabold text-sm text-[var(--warning)]">🪙 ${p1.coins}</div><div class="text-xs text-[var(--muted-foreground)]">🔥 ${p1.streak}d</div></div>
+          </div>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
+            <div class="min-w-0"><div class="text-xs text-[var(--muted-foreground)] truncate">📺 ${p3.device}</div><div class="font-bold text-sm truncate">${p3.name}</div></div>
+            <div class="text-right shrink-0"><div class="font-extrabold text-sm text-[var(--warning)]">🪙 ${p3.coins}</div><div class="text-xs text-[var(--muted-foreground)]">🔥 ${p3.streak}d</div></div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHome() {
+      const rem1 = formatRemaining(state.activeTimers.g1);
+      const rem3 = formatRemaining(state.activeTimers.g3);
+      return `
+        <div class="space-y-3 anim-pop">
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex items-center gap-3">
+            <div class="text-4xl anim-float shrink-0">🦉</div>
+            <div class="text-xs sm:text-sm leading-relaxed">
+              <div class="font-bold text-[var(--primary)]">Cú Mèo Nhiệm Vụ:</div>
+              <div>"Làm 1 chặng phiêu lưu để gom <strong>15–25 Xu</strong> và mở khóa YouTube trên iPad hoặc TV Samsung nha!"</div>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-[var(--muted-foreground)]">YouTube trên iPad (Lớp 1)</div>
+                <div id="timer-g1" class="text-xs sm:text-sm font-bold ${rem1 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${rem1 ? `▶️ Đang mở: ${rem1}` : "🔒 Đang khóa YouTube"}</div>
+              </div>
+              <button data-nav="rewards" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">Mở khóa</button>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs text-[var(--muted-foreground)]">YouTube trên TV Samsung (Lớp 3)</div>
+                <div id="timer-g3" class="text-xs sm:text-sm font-bold ${rem3 ? 'text-[var(--success)]' : 'text-[var(--error)]'}">${rem3 ? `▶️ Đang mở: ${rem3}` : "🔒 Đang khóa YouTube"}</div>
+              </div>
+              <button data-nav="rewards" class="px-2.5 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">Mở khóa</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🐣 Bé Lớp 1 (iPad)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Có giọng đọc</span></div>
+              <div class="space-y-2">
+                <button data-start-grade="g1" data-start-subject="toan" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🐲 Giải cứu Rồng Nhí (Toán)</span><span>Chơi →</span></button>
+                <button data-start-grade="g1" data-start-subject="tiengviet" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🦊 Khu Rừng Ghép Vần (T.Việt)</span><span>Chơi →</span></button>
+                <button data-start-grade="g1" data-start-subject="tienganh" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🐼 Chuyến Tàu Tiếng Anh</span><span>Chơi →</span></button>
+                <button data-paper="g1" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-bold flex justify-between items-center"><span>✏️ Nhiệm vụ Vở giấy (+20 Xu)</span><span>Mở →</span></button>
+              </div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+              <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🦁 Bé Lớp 3 (TV)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Remote TV</span></div>
+              <div class="space-y-2">
+                <button data-start-grade="g3" data-start-subject="toan" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🤖 Đấu Trường Cửu Chương (Toán)</span><span>Chơi →</span></button>
+                <button data-start-grade="g3" data-start-subject="tiengviet" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🦉 Thợ Săn Lỗi Chính Tả (T.Việt)</span><span>Chơi →</span></button>
+                <button data-start-grade="g3" data-start-subject="tienganh" class="w-full py-3 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm flex justify-between items-center"><span>🚀 Phi Hành Gia Tiếng Anh</span><span>Chơi →</span></button>
+                <button data-paper="g3" class="w-full py-2.5 px-3.5 rounded-xl border border-dashed border-[var(--border)] text-xs font-bold flex justify-between items-center"><span>📝 Nhiệm vụ Vở giấy (+20 Xu)</span><span>Mở →</span></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuiz() {
+      if (!session) return renderHome();
+      const m = session.mission;
+      if (session.finished) {
+        return `
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-5 text-center space-y-4 anim-pop">
+            <div class="text-5xl anim-joy">${m.buddy}</div>
+            <h2 class="text-xl font-extrabold">Chiến thắng "${m.title}"!</h2>
+            <div class="p-4 rounded-2xl bg-[var(--secondary)] border border-[var(--border)] text-left space-y-1.5">
+              <div class="text-xs font-bold text-[var(--primary)]">🎬 THẺ TRUYỆN VUI VỪA MỞ KHÓA:</div>
+              <p class="text-sm leading-relaxed">${m.storyReward}</p>
+            </div>
+            <div class="flex justify-center gap-4 text-sm font-bold">
+              <span>✅ Đúng: ${session.correct}/${m.questions.length}</span>
+              <span class="text-[var(--warning)]">🪙 +${session.coinsEarned} Xu</span>
+            </div>
+            <div class="flex flex-wrap justify-center gap-2.5">
+              <button data-nav="rewards" class="px-5 py-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">🎁 Đổi Xu xem YouTube ngay</button>
+              <button data-nav="home" class="px-5 py-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-sm">🏠 Về trang chủ</button>
+            </div>
+          </div>
+        `;
+      }
+      const q = m.questions[session.idx];
+      const pct = Math.round(((session.idx + 1) / m.questions.length) * 100);
+      const labels = ["A", "B", "C", "D"];
+      const mascotAnim = buddyMood === "joy" ? "anim-joy" : buddyMood === "sad" ? "anim-shake" : "anim-float";
+      return `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-5 space-y-3.5 anim-pop">
+          <div class="flex items-center justify-between gap-2">
+            <button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">← Thoát</button>
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">${m.title} (${session.idx + 1}/${m.questions.length})</div>
+            <div class="text-xs font-extrabold text-[var(--warning)]">${session.combo >= 2 ? `🔥x${session.combo} ` : ""}+${session.coinsEarned} 🪙</div>
+          </div>
+          <div class="relative pt-4">
+            <div class="w-full h-3 rounded-full bg-[var(--secondary)] overflow-hidden"><div class="h-full bg-[var(--primary)] transition-all duration-300" style="width: ${pct}%"></div></div>
+            <div class="absolute top-0 text-lg transition-all duration-300" style="left: calc(${Math.min(pct, 92)}% - 8px)">${m.buddy}</div>
+            <div class="absolute top-0 right-0 text-lg">💎</div>
+          </div>
+          <div class="flex items-center gap-2.5 p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)]">
+            <div class="text-3xl ${mascotAnim} shrink-0">${m.buddy}</div>
+            <div class="text-xs font-semibold leading-snug">${buddyLine}</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[var(--background)] border border-[var(--border)] space-y-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <h2 class="text-base sm:text-lg font-extrabold leading-snug">${q.q}</h2>
+              ${q.speak ? `<button data-action="speak-q" class="shrink-0 px-3 py-2 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold active:scale-95">🔊 Nghe</button>` : ""}
+            </div>
+            ${q.visual ? `<div class="text-center py-2.5 px-2 rounded-xl bg-[var(--card)] border border-[var(--card-border)] text-lg sm:text-xl font-bold">${q.visual}</div>` : ""}
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${q.opts.map((opt, i) => {
+              let cls = "bg-[var(--background)] border-[var(--border)]";
+              if (session.answered) {
+                if (i === q.ans) cls = "border-[var(--success)] bg-emerald-500/15";
+                else if (i === session.selectedOpt) cls = "border-[var(--error)] bg-red-500/15";
+              } else if (activeGrade === "g3" && i === tvFocusIdx) {
+                cls = "bg-[var(--secondary)] border-[var(--primary)] ring-2 ring-[var(--primary)]";
+              }
+              return `
+                <button data-opt="${i}" ${session.answered ? "disabled" : ""} class="p-3.5 rounded-xl border-2 text-left font-bold text-sm sm:text-base flex items-center gap-3 transition-all ${cls}">
+                  <span class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] flex items-center justify-center shrink-0 text-sm">${labels[i]}</span>
+                  <span class="min-w-0 break-words">${opt}</span>
+                </button>
+              `;
+            }).join("")}
+          </div>
+          ${session.answered ? `
+            <div class="p-3.5 rounded-xl border ${session.selectedOpt === q.ans ? 'border-[var(--success)]' : 'border-[var(--warning)]'} flex flex-wrap items-center justify-between gap-2.5">
+              <div class="text-xs space-y-0.5 flex-1 min-w-0">
+                <div class="font-bold">${session.selectedOpt === q.ans ? "✅ Tuyệt vời!" : "💡 Gợi ý nhỏ:"}</div>
+                <div class="text-[var(--muted-foreground)]">${q.hint}</div>
+              </div>
+              <button data-action="next-q" class="px-4 py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-xs sm:text-sm shrink-0">${session.idx + 1 < m.questions.length ? "Tiếp tục →" : "Mở rương 💎"}</button>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderPaper() {
+      const tasks = PAPER_TASKS[activeGrade];
+      const prof = state.profiles[activeGrade];
+      return `
+        <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5 anim-pop">
+          <div class="flex items-center justify-between"><button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">← Quay lại</button><span class="text-xs font-bold text-[var(--warning)]">Thưởng: +20 🪙</span></div>
+          <h2 class="text-lg font-extrabold">✏️ Nhiệm vụ Vở giấy — ${prof.name}</h2>
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-sm">${tasks.map(t => `<div>${t}</div>`).join("")}</div>
+          <button data-action="approve-paper" class="w-full py-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">👨‍👩‍👧‍👦 Con đã viết xong — Bố/Mẹ nhập PIN duyệt +20 Xu</button>
+        </div>
+      `;
+    }
+
+    function renderRewards() {
+      const p1 = state.profiles.g1;
+      const p3 = state.profiles.g3;
+      const rem1 = formatRemaining(state.activeTimers.g1);
+      const rem3 = formatRemaining(state.activeTimers.g3);
+      return `
+        <div class="space-y-3 anim-pop">
+          <div class="flex items-center justify-between"><button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold">← Trang chủ</button><h2 class="text-base font-extrabold">🎁 Đổi Xu Mở Khóa YouTube</h2></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+              <div class="flex justify-between items-center"><h3 class="font-bold">📱 iPad — ${p1.name}</h3><span class="font-extrabold text-[var(--warning)]">🪙 ${p1.coins}</span></div>
+              <div id="timer-g1" class="text-xs font-bold ${rem1 ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${rem1 ? `▶️ Đang mở: ${rem1}` : "🔒 Đang khóa YouTube"}</div>
+              <button data-redeem="g1" data-cost="15" data-mins="15" class="w-full py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold flex justify-between"><span>▶️ Mở 15 phút YouTube Kids</span><span>15 🪙</span></button>
+              <button data-redeem="g1" data-cost="25" data-mins="30" class="w-full py-2.5 px-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold flex justify-between"><span>🎬 Mở 30 phút YouTube Kids</span><span>25 🪙</span></button>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3">
+              <div class="flex justify-between items-center"><h3 class="font-bold">📺 TV Samsung — ${p3.name}</h3><span class="font-extrabold text-[var(--warning)]">🪙 ${p3.coins}</span></div>
+              <div id="timer-g3" class="text-xs font-bold ${rem3 ? 'text-[var(--success)]' : 'text-[var(--muted-foreground)]'}">${rem3 ? `▶️ Đang mở: ${rem3}` : "🔒 Đang khóa YouTube"}</div>
+              <button data-redeem="g3" data-cost="15" data-mins="15" class="w-full py-2.5 px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold flex justify-between"><span>▶️ Mở 15 phút YouTube TV</span><span>15 🪙</span></button>
+              <button data-redeem="g3" data-cost="25" data-mins="30" class="w-full py-2.5 px-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold flex justify-between"><span>🎬 Mở 30 phút YouTube TV</span><span>25 🪙</span></button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderParent() {
+      const p1 = state.profiles.g1;
+      const p3 = state.profiles.g3;
+      return `
+        <div class="space-y-3 anim-pop">
+          <div class="flex items-center justify-between"><button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold">← Thoát Bố Mẹ</button><h2 class="text-base font-extrabold">👨‍👩‍👧‍👦 Bảng Điều Khiển Bố Mẹ</h2></div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+              <div class="font-bold text-sm">📱 ${p1.name} (Lớp 1)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Cần ôn thêm: <strong>${p1.wrongTopics.length ? p1.wrongTopics.join(", ") : "Chưa có"}</strong></div>
+              <div class="flex gap-2"><button data-coin-grade="g1" data-coin-delta="10" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">+10 Xu</button><button data-coin-grade="g1" data-coin-delta="-10" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">-10 Xu</button></div>
+            </div>
+            <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
+              <div class="font-bold text-sm">📺 ${p3.name} (Lớp 3)</div>
+              <div class="text-xs text-[var(--muted-foreground)]">Cần ôn thêm: <strong>${p3.wrongTopics.length ? p3.wrongTopics.join(", ") : "Chưa có"}</strong></div>
+              <div class="flex gap-2"><button data-coin-grade="g3" data-coin-delta="10" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">+10 Xu</button><button data-coin-grade="g3" data-coin-delta="-10" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">-10 Xu</button></div>
+            </div>
+          </div>
+          <form id="custom-q-form" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+            <div class="font-bold text-sm">➕ Thêm nhanh câu hỏi từ đề cương cô giáo</div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cq-grade" class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"><option value="g1">Lớp 1</option><option value="g3">Lớp 3</option></select>
+              <select id="cq-subject" class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"><option value="toan">Toán</option><option value="tiengviet">Tiếng Việt</option><option value="tienganh">Tiếng Anh</option></select>
+            </div>
+            <input id="cq-q" type="text" placeholder="Nội dung câu hỏi..." class="w-full p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="cq-a" type="text" placeholder="Đáp án A" class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+              <input id="cq-b" type="text" placeholder="Đáp án B" class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs" />
+            </div>
+            <div class="flex items-center justify-between gap-2">
+              <select id="cq-ans" class="p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"><option value="0">Đáp án đúng: A</option><option value="1">Đáp án đúng: B</option></select>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Lưu câu hỏi</button>
+            </div>
+          </form>
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1.5">
+            <div class="font-bold text-sm">📜 Nhật ký gần đây</div>
+            ${state.logs.map(l => `<div class="text-xs flex justify-between gap-2 py-1 border-b border-[var(--card-border)] last:border-0"><span>${l.text}</span><span class="text-[var(--muted-foreground)] shrink-0">${l.time}</span></div>`).join("")}
+          </div>
+        </div>
+      `;
+    }
+
+    function render() {
+      const app = document.getElementById("app");
+      let body = "";
+      if (view === "home") body = renderHome();
+      else if (view === "quiz") body = renderQuiz();
+      else if (view === "paper") body = renderPaper();
+      else if (view === "rewards") body = renderRewards();
+      else if (view === "parent") body = renderParent();
+      app.innerHTML = renderTopBar() + body;
+    }
+
+    document.getElementById("app").addEventListener("click", (e) => {
+      ensureAudio();
+      const btn = e.target.closest("button");
+      if (!btn) return;
+      if (btn.dataset.nav) {
+        playSfx("tap");
+        view = btn.dataset.nav;
+        if (view === "home") session = null;
+        render();
+      } else if (btn.dataset.startGrade) {
+        startMission(btn.dataset.startGrade, btn.dataset.startSubject);
+      } else if (btn.dataset.paper) {
+        playSfx("tap");
+        activeGrade = btn.dataset.paper;
+        view = "paper";
+        render();
+      } else if (btn.dataset.opt !== undefined) {
+        handleAnswer(parseInt(btn.dataset.opt, 10));
+      } else if (btn.dataset.action === "next-q") {
+        handleNext();
+      } else if (btn.dataset.action === "speak-q") {
+        const q = session?.mission?.questions?.[session.idx];
+        if (q?.speak) {
+          const ok = speakText(q.speak, q.speakLang || "vi-VN");
+          if (!ok) { playSfx("tap"); showToast("Trình duyệt này không hỗ trợ đọc giọng nói."); }
+        }
+      } else if (btn.dataset.action === "toggle-sound") {
+        soundEnabled = !soundEnabled;
+        if (soundEnabled) playSfx("tap");
+        render();
+      } else if (btn.dataset.action === "open-parent") {
+        playSfx("tap");
+        openPinModal("Vào Bảng Điều Khiển Bố Mẹ", () => { view = "parent"; render(); });
+      } else if (btn.dataset.action === "approve-paper") {
+        playSfx("tap");
+        openPinModal("Xác nhận con đã viết xong vở", () => {
+          state.profiles[activeGrade].coins += 20;
+          state.logs.unshift({ time: "Vừa xong", text: `${state.profiles[activeGrade].name} hoàn thành Vở giấy (+20 Xu)` });
+          saveState();
+          playSfx("win");
+          showToast("✅ Đã cộng +20 Xu!");
+          view = "home";
+          render();
+        });
+      } else if (btn.dataset.redeem) {
+        playSfx("tap");
+        const g = btn.dataset.redeem;
+        const cost = parseInt(btn.dataset.cost, 10);
+        const mins = parseInt(btn.dataset.mins, 10);
+        if (state.profiles[g].coins < cost) {
+          playSfx("err");
+          showToast(`Thiếu ${cost - state.profiles[g].coins} Xu nữa mới đổi được!`);
+          return;
+        }
+        openPinModal(`Duyệt ${mins} phút YouTube (${state.profiles[g].device})`, () => {
+          state.profiles[g].coins -= cost;
+          state.activeTimers[g] = Date.now() + mins * 60 * 1000;
+          state.logs.unshift({ time: "Vừa xong", text: `Đổi ${cost} Xu → Mở ${mins}p YouTube (${state.profiles[g].device})` });
+          saveState();
+          playSfx("win");
+          showToast(`🎉 Đã mở ${mins} phút YouTube!`);
+          render();
+        });
+      } else if (btn.dataset.coinGrade) {
+        playSfx("tap");
+        const g = btn.dataset.coinGrade;
+        const d = parseInt(btn.dataset.coinDelta, 10);
+        state.profiles[g].coins = Math.max(0, state.profiles[g].coins + d);
+        saveState();
+        render();
+      }
+    });
+
+    document.getElementById("app").addEventListener("submit", (e) => {
+      if (e.target.id !== "custom-q-form") return;
+      e.preventDefault();
+      const grade = document.getElementById("cq-grade").value;
+      const subject = document.getElementById("cq-subject").value;
+      const q = document.getElementById("cq-q").value.trim();
+      const a = document.getElementById("cq-a").value.trim();
+      const b = document.getElementById("cq-b").value.trim();
+      const ans = parseInt(document.getElementById("cq-ans").value, 10);
+      if (!q || !a || !b) { showToast("Nhập đủ câu hỏi và 2 đáp án nhé!"); return; }
+      state.customQuestions.push({ grade, subject, q, speak: q, opts: [a, b], ans, hint: "Câu hỏi Bố/Mẹ thêm từ đề cương." });
+      saveState();
+      playSfx("ok");
+      showToast("✅ Đã thêm câu hỏi mới!");
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (view !== "quiz" || !session || session.finished) return;
+      const q = session.mission.questions[session.idx];
+      if (!q) return;
+      if (e.key === "ArrowDown" || e.key === "ArrowRight") {
+        e.preventDefault(); tvFocusIdx = (tvFocusIdx + 1) % q.opts.length; render();
+      } else if (e.key === "ArrowUp" || e.key === "ArrowLeft") {
+        e.preventDefault(); tvFocusIdx = (tvFocusIdx - 1 + q.opts.length) % q.opts.length; render();
+      } else if (e.key === "Enter") {
+        e.preventDefault();
+        if (!session.answered) handleAnswer(tvFocusIdx); else handleNext();
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
