@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <title>Đấu Trường Học Tập — Ôn Thi Cuối Kỳ 1 (SGK 2026)</title>
+  <title>Đấu Trường Học Tập — Ôn Thi & Quản Lý Giờ Xem</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -68,6 +68,7 @@
 <body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0 min-h-screen select-none font-sans">
   <div id="app" class="max-w-3xl mx-auto px-3 sm:px-5 py-3 pb-10 space-y-3"></div>
   <div id="modal-root"></div>
+  <div id="red-alert-root"></div>
   <div id="toast-root" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
 
   <script>
@@ -119,6 +120,9 @@
           } else if (type === "err") {
             playNote(260, 0, 0.14, "sine", 0.15);
             playNote(200, 0.11, 0.2, "sine", 0.15);
+          } else if (type === "alarm") {
+            playNote(440, 0, 0.18, "sawtooth", 0.12);
+            playNote(330, 0.2, 0.25, "sawtooth", 0.12);
           } else if (type === "win") {
             [523, 659, 784, 1046, 1318].forEach((f, i) => {
               playNote(f, i * 0.08, 0.25, "triangle", 0.2);
@@ -149,7 +153,6 @@
       g1: {
         toan: {
           title: "Ôn Thi HK1: Giải Cứu Rồng Nhí",
-          subtitle: "Số 0–10 • Cộng trừ phạm vi 10 • Hình phẳng & Khối",
           buddy: "🐲",
           storyReward: "Rồng Nhí đã vượt qua ải Cuối Kỳ 1 và tặng bạn Ngọc Lửa! Mẹo thi HK1: Khi điền dấu < > =, hãy tính kết quả phép tính trước rồi mới so sánh nhé!",
           questions: [
@@ -165,7 +168,6 @@
         },
         tiengviet: {
           title: "Ôn Thi HK1: Rừng Âm Vần",
-          subtitle: "80 bài Âm-Chữ • Quy tắc c/k, g/gh, ng/ngh • Đọc hiểu",
           buddy: "🦊",
           storyReward: "Cáo Thông Minh chúc mừng bạn thuộc làu quy tắc HK1! Nhớ bí kíp: 'k, gh, ngh' chỉ đi với e, ê, i thôi nha!",
           questions: [
@@ -173,7 +175,7 @@
             { q: "Từ nào viết ĐÚNG chính tả?", speak: "Từ nào viết đúng chính tả: ghế gỗ hay gế gỗ?", visual: "🪑", opts: ["gế gỗ", "ghế gỗ", "ghế gổ"], ans: 1, hint: "Trước ê dùng gh: ghế gỗ." },
             { q: "Điền âm đầu đúng: ...ô giáo", speak: "Điền chữ c hay k vào từ cô giáo?", visual: "👩‍🏫  ...ô giáo", opts: ["c (cô giáo)", "k (kô giáo)"], ans: 0, hint: "Trước ô dùng c: cô giáo." },
             { q: "Điền âm đầu đúng: con ...é", speak: "Điền ng hay ngh vào từ con nghé?", visual: "🐃  con ...é", opts: ["ng (ngé)", "ngh (nghé)"], ans: 1, hint: "Trước e dùng ngh: con nghé." },
-            { q: "Chọn từ viết ĐÚNG: 'cái ...ế' hay 'cây ...e'?", speak: "Chọn từ viết đúng cho hình cây tre.", visual: "🎋", opts: ["cây che", "cây tre"], ans: 1, hint: "Cây tre viết bằng âm tr." },
+            { q: "Chọn từ viết ĐÚNG cho hình cây tre:", speak: "Chọn từ viết đúng cho hình cây tre.", visual: "🎋", opts: ["cây che", "cây tre"], ans: 1, hint: "Cây tre viết bằng âm tr." },
             { q: "Từ nào có tiếng chứa vần 'iêu'?", speak: "Từ nào có tiếng chứa vần iêu?", visual: "🌇", opts: ["cái kẹo", "buổi chiều", "cái bàn"], ans: 1, hint: "Tiếng 'chiều' có vần iêu (ch-iêu-chiêu-huyền-chiều)." },
             { q: "Chọn từ viết đúng chính tả:", speak: "Chọn từ viết đúng: ngôi sao hay ngôi xao?", visual: "⭐", opts: ["ngôi sao", "ngôi xao"], ans: 0, hint: "'Ngôi sao' viết bằng âm s." },
             { q: "Đọc câu: 'Bé Hà rất chăm chỉ, bé tự xếp sách vở.' — Bé Hà làm gì?", speak: "Bé Hà rất chăm chỉ, bé tự xếp sách vở. Hỏi bé Hà tự làm gì?", visual: "📚", opts: ["Bé tự xếp sách vở", "Bé đi đá bóng", "Bé đi ngủ"], ans: 0, hint: "Câu văn nói: 'bé tự xếp sách vở'." }
@@ -181,7 +183,6 @@
         },
         tienganh: {
           title: "Ôn Thi HK1: Chuyến Tàu Tiếng Anh",
-          subtitle: "Chào hỏi • Màu sắc • Số 1–10 • Đồ dùng & Con vật",
           buddy: "🐼",
           storyReward: "Gấu Trúc trao Huy chương Tiếng Anh HK1! Bấm nghe mỗi ngày 5 phút sẽ nói chuẩn như người bản xứ!",
           questions: [
@@ -197,14 +198,13 @@
       g3: {
         toan: {
           title: "Ôn Thi HK1: Đấu Trường Toán 3",
-          subtitle: "Nhân chia 2–9 • Biểu thức • Đơn vị đo • Giải toán 2 bước",
           buddy: "🤖",
           storyReward: "Robot Siêu Trí Tuệ đã mở khóa Huy chương Vàng Toán HK1! Nhớ kiểm tra kỹ đơn vị đo (cm, m, kg, g) khi làm bài thi thật nhé!",
           questions: [
             { q: "Phản xạ nhanh: 7 × 8 = ?", speak: "7 nhân 8 bằng bao nhiêu?", visual: "⚡ 7 × 8", opts: ["54", "56", "58", "63"], ans: 1, hint: "7 × 8 = 56." },
-            { q: "Phép chia có dư: 45 : 7 được thương và số dư là:", speak: "45 chia 7 bằng mấy dư mấy?", visual: "45 ÷ 7 = ?", opts: ["Thương 6, dư 3", "Thương 6, dư 2", "Thương 5, dư 10"], ans: 0, hint: "7 × 6 = 42, 45 - 42 = 3. Vậy thương 6, dư 3 (số dư luôn bé hơn số chia)." },
+            { q: "Phép chia có dư: 45 : 7 được thương và số dư là:", speak: "45 chia 7 bằng mấy dư mấy?", visual: "45 ÷ 7 = ?", opts: ["Thương 6, dư 3", "Thương 6, dư 2", "Thương 5, dư 10"], ans: 0, hint: "7 × 6 = 42, 45 - 42 = 3. Vậy thương 6, dư 3." },
             { q: "Tìm thành phần chưa biết: ? : 6 = 14", speak: "Tìm số bị chia biết số đó chia 6 bằng 14.", visual: "[ ? ] ÷ 6 = 14", opts: ["20", "74", "84", "94"], ans: 2, hint: "Số bị chia = Thương × Số chia = 14 × 6 = 84." },
-            { q: "Tính giá trị biểu thức: 24 + 16 × 3", speak: "Tính giá trị biểu thức 24 cộng 16 nhân 3.", visual: "24 + 16 × 3 = ?", opts: ["120", "72", "62", "82"], ans: 1, hint: "Nhân chia trước, cộng trừ sau: 16 × 3 = 48, rồi 24 + 48 = 72." },
+            { q: "Tính giá trị biểu thức: 24 + 16 × 3", speak: "Tính giá trị biểu thức 24 cộng 16 nhân 3.", visual: "24 + 16 × 3 = ?", opts: ["120", "72", "62", "82"], ans: 1, hint: "Nhân chia trước: 16 × 3 = 48, rồi 24 + 48 = 72." },
             { q: "Tính giá trị biểu thức có ngoặc: (35 + 15) : 5", speak: "Tính 35 cộng 15 trong ngoặc rồi chia 5.", visual: "(35 + 15) ÷ 5 = ?", opts: ["38", "10", "5", "15"], ans: 1, hint: "Trong ngoặc trước: 35 + 15 = 50, rồi 50 : 5 = 10." },
             { q: "Đổi đơn vị: 1 kg 250 g = ... g", speak: "1 ki-lô-gam 250 gam bằng bao nhiêu gam?", visual: "⚖️ 1 kg 250 g = ? g", opts: ["125 g", "1025 g", "1250 g", "12500 g"], ans: 2, hint: "1 kg = 1000 g. Vậy 1000 + 250 = 1250 g." },
             { q: "Hình chữ nhật dài 12 cm, rộng 8 cm. Chu vi là:", speak: "Tính chu vi hình chữ nhật dài 12 cm, rộng 8 cm.", visual: "▭  12 cm × 8 cm", opts: ["20 cm", "40 cm", "96 cm", "32 cm"], ans: 1, hint: "Chu vi = (Dài + Rộng) × 2 = (12 + 8) × 2 = 40 cm." },
@@ -214,14 +214,13 @@
         },
         tiengviet: {
           title: "Ôn Thi HK1: Thợ Săn Chính Tả",
-          subtitle: "Đọc hiểu • Từ loại • Câu & Dấu câu • So sánh",
           buddy: "🦉",
           storyReward: "Cú Mèo Tinh Mắt trao Huy chương Tiếng Việt HK1! Khi viết đoạn văn thi cuối kỳ, nhớ lùi đầu dòng và viết đủ Mở - Thân - Kết nhé!",
           questions: [
             { q: "Câu nào viết ĐÚNG chính tả hoàn toàn?", speak: "Chọn câu viết đúng chính tả hoàn toàn.", visual: "🐛 Bắt sâu chính tả", opts: ["Sương sớm long lanh trên lá.", "Xương sớm long lanh trên lá.", "Sương sớm nong nanh trên lá."], ans: 0, hint: "'Sương sớm' viết âm s và 'long lanh' viết âm l." },
             { q: "Chọn từ viết đúng để điền: 'Trời mưa ...ả ...ớn'", speak: "Chọn từ viết đúng: rả rích hay dả dích?", visual: "🌧️", opts: ["rả rích", "dả dích", "giả gích"], ans: 0, hint: "Tiếng mưa rơi đều là 'rả rích'." },
             { q: "Trong câu 'Chú mèo mướp đang nằm sưởi nắng', từ chỉ HOẠT ĐỘNG là:", speak: "Tìm từ chỉ hoạt động trong câu Chú mèo mướp đang nằm sưởi nắng.", visual: "🐱☀️", opts: ["mèo mướp", "nằm sưởi nắng", "chú mèo"], ans: 1, hint: "'nằm sưởi nắng' là từ chỉ hoạt động." },
-            { q: "Nhóm từ nào toàn là TỪ CHỈ ĐẶC ĐIỂM?", speak: "Nhóm từ nào toàn là từ chỉ đặc điểm?", visual: "✨", opts: ["chạy, nhảy, hát", "xanh biếc, tròn xoe, chăm chỉ", "bàn ghế, thước kẻ, bút"], ans: 1, hint: "Xanh biếc (màu sắc), tròn xoe (hình dáng), chăm chỉ (tính nết) đều là đặc điểm." },
+            { q: "Nhóm từ nào toàn là TỪ CHỈ ĐẶC ĐIỂM?", speak: "Nhóm từ nào toàn là từ chỉ đặc điểm?", visual: "✨", opts: ["chạy, nhảy, hát", "xanh biếc, tròn xoe, chăm chỉ", "bàn ghế, thước kẻ, bút"], ans: 1, hint: "Xanh biếc, tròn xoe, chăm chỉ đều là từ chỉ đặc điểm." },
             { q: "Câu nào có biện pháp SO SÁNH?", speak: "Câu nào có biện pháp so sánh?", visual: "🌕", opts: ["Mặt trăng tròn như chiếc đĩa bạc.", "Đêm nay trăng rất sáng.", "Trăng tỏa ánh sáng xuống sân."], ans: 0, hint: "Có từ so sánh 'như' nối 'mặt trăng' với 'chiếc đĩa bạc'." },
             { q: "Trong câu so sánh 'Tiếng suối trong như tiếng hát xa', hai sự vật được so sánh là:", speak: "Trong câu Tiếng suối trong như tiếng hát xa, những gì được so sánh với nhau?", visual: "🏞️", opts: ["Tiếng suối và tiếng hát xa", "Suối và xa", "Trong và hát"], ans: 0, hint: "Tiếng suối được ví von với tiếng hát xa qua từ 'như'." },
             { q: "Cuối câu cảm: 'Ôi, bông hoa hồng đẹp quá!' dùng dấu gì?", speak: "Cuối câu Ôi bông hoa hồng đẹp quá dùng dấu câu gì?", visual: "🌹", opts: ["Dấu chấm (.)", "Dấu chấm hỏi (?)", "Dấu chấm than (!)"], ans: 2, hint: "Câu bộc lộ cảm xúc dùng dấu chấm than (!)." },
@@ -230,7 +229,6 @@
         },
         tienganh: {
           title: "Ôn Thi HK1: Phi Hành Gia Tiếng Anh",
-          subtitle: "Global Success 3 HK1 • Greetings • School • Family • Hobbies",
           buddy: "🚀",
           storyReward: "Tàu vũ trụ đã vượt qua kỳ thi HK1 Tiếng Anh Lớp 3! Bạn nhớ ôn kỹ mẫu câu 'What is your...?' và 'Is this your...?' nhé!",
           questions: [
@@ -249,7 +247,7 @@
     const PAPER_TASKS = {
       g1: [
         "1. Toán HK1: Đặt tính hoặc viết phép tính ra vở: 4 + 6; 10 - 3; 5 + 4; 9 - 2.",
-        "2. Tiếng Việt HK1: Bố/mẹ đọc, con nghe-viết 5 từ (ví dụ: ghế gỗ, con nghé, ngôi sao, cây tre, cánh diều) thật nắn nót."
+        "2. Tiếng Việt HK1: Bố/mẹ đọc, con nghe-viết 5 từ (ghế gỗ, con nghé, ngôi sao, cây tre, buổi chiều) thật nắn nót."
       ],
       g3: [
         "1. Toán HK1: Đặt tính rồi tính vào vở: 124 × 3; 205 × 4; 84 : 4; 67 : 5. Giải 1 bài toán 2 bước tính (đủ Tóm tắt, Bài giải, Đáp số).",
@@ -260,14 +258,20 @@
     // =========================================================================
     // 3. TRẠNG THÁI & LƯU TRỮ
     // =========================================================================
-    const STORAGE_KEY = "dau_truong_nhi_hk1_v3";
+    const STORAGE_KEY = "dau_truong_nhi_v4";
     const DEFAULT_STATE = {
+      familyCode: "nhaminh01",
       pin: "1234",
+      parentWatchUntil: null, // Chế độ "Bố Mẹ xem" miễn khóa 2 tiếng
       profiles: {
         g1: { name: "Bé Lớp 1", device: "iPad", coins: 25, streak: 3, wrongTopics: [] },
         g3: { name: "Bé Lớp 3", device: "TV Samsung", coins: 30, streak: 4, wrongTopics: [] }
       },
       activeTimers: { g1: null, g3: null },
+      baoBai: {
+        g1: ["Đọc lại bài ôn tập HK1 trang 120 SGK", "Viết 2 dòng chữ: ghế gỗ, con nghé"],
+        g3: ["Ôn bảng nhân 7 và bảng chia 8", "Làm VBT Toán bài Chu vi hình chữ nhật"]
+      },
       logs: [
         { time: "Hôm qua", text: "Bé Lớp 3 hoàn thành Toán HK1 (+25 Xu)" },
         { time: "Hôm qua", text: "Bé Lớp 1 hoàn thành Tiếng Việt HK1 (+20 Xu)" }
@@ -279,7 +283,7 @@
     let view = "home";
     let activeGrade = "g1";
     let activeSubject = "toan";
-    let activeTerm = "hk1"; // hk1 | hk2 (sắp tới)
+    let activeTerm = "hk1";
     let session = null;
     let tvFocusIdx = 0;
     let buddyMood = "idle";
@@ -304,6 +308,48 @@
       root.innerHTML = `<div class="px-4 py-2.5 rounded-xl bg-[var(--foreground)] text-[var(--background)] text-xs font-bold shadow-lg anim-pop">${msg}</div>`;
       setTimeout(() => { root.innerHTML = ""; }, 2600);
     }
+
+    // Màn hình Cảnh Báo Đỏ toàn màn hình (lấy cảm hứng từ KidTV Guard)
+    function showRedAlert(reason = "Đã hết giờ xem YouTube rồi!") {
+      playSfx("alarm");
+      const root = document.getElementById("red-alert-root");
+      root.innerHTML = `
+        <div class="fixed inset-0 z-50 bg-red-600 text-white flex flex-col items-center justify-center p-6 text-center space-y-5 anim-pop">
+          <div class="text-6xl">😡</div>
+          <div class="px-4 py-1 rounded-full bg-yellow-400 text-red-950 font-extrabold text-xs uppercase tracking-wider">
+            Cảnh báo hết giờ • Nghỉ mắt thôi nào
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold max-w-md leading-tight">${reason}</h2>
+          <p class="text-sm sm:text-base text-red-100 max-w-md">
+            Hãy quay lại làm 1 chặng ôn thi để kiếm thêm Xu, hoặc nhờ Bố/Mẹ nhập mã PIN để mở khóa!
+          </p>
+          <div class="flex flex-wrap justify-center gap-3 pt-2">
+            <button data-red-action="study" class="px-6 py-3.5 rounded-2xl bg-white text-red-700 font-extrabold text-sm sm:text-base shadow-lg active:scale-95">
+              📚 Quay lại học kiếm Xu
+            </button>
+            <button data-red-action="pin" class="px-6 py-3.5 rounded-2xl bg-red-800 border-2 border-red-300 text-white font-bold text-sm sm:text-base active:scale-95">
+              🔑 Bố Mẹ mở khóa (PIN)
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    document.getElementById("red-alert-root").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-red-action]");
+      if (!btn) return;
+      playSfx("tap");
+      if (btn.dataset.redAction === "study") {
+        document.getElementById("red-alert-root").innerHTML = "";
+        view = "home";
+        render();
+      } else if (btn.dataset.redAction === "pin") {
+        openPinModal("Tắt cảnh báo đỏ", () => {
+          document.getElementById("red-alert-root").innerHTML = "";
+          showToast("✅ Bố Mẹ đã mở khóa!");
+        });
+      }
+    });
 
     function openPinModal(title, onSuccess) {
       let entered = "";
@@ -369,7 +415,7 @@
     }
 
     // =========================================================================
-    // 4. LOGIC CHƠI GAME & ĐỀ THI THỬ TỔNG HỢP
+    // 4. LOGIC CHƠI GAME & ĐỀ THI THỬ
     // =========================================================================
     function getMission(grade, subject) {
       if (subject === "tonghop") {
@@ -461,22 +507,41 @@
       if (!endTs) return null;
       const diff = Math.max(0, Math.floor((endTs - Date.now()) / 1000));
       if (diff <= 0) return null;
-      return `${String(Math.floor(diff / 60)).padStart(2, "0")}:${String(diff % 60).padStart(2, "0")}`;
+      const h = Math.floor(diff / 3600);
+      const m = Math.floor((diff % 3600) / 60);
+      const s = diff % 60;
+      return h > 0
+        ? `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`
+        : `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
     }
 
     setInterval(() => {
       let active = false;
       ["g1", "g3"].forEach((g) => {
         if (state.activeTimers[g]) {
-          if (Date.now() >= state.activeTimers[g]) { state.activeTimers[g] = null; saveState(); }
-          else active = true;
+          if (Date.now() >= state.activeTimers[g]) {
+            state.activeTimers[g] = null;
+            saveState();
+            showRedAlert(`Đã hết giờ xem YouTube trên ${state.profiles[g].device} (${state.profiles[g].name})!`);
+          } else {
+            active = true;
+          }
         }
       });
+      if (state.parentWatchUntil && Date.now() >= state.parentWatchUntil) {
+        state.parentWatchUntil = null;
+        saveState();
+        render();
+      }
       if (active && (view === "home" || view === "rewards")) {
         const t1 = document.getElementById("timer-g1");
         const t3 = document.getElementById("timer-g3");
         if (t1) t1.textContent = formatRemaining(state.activeTimers.g1) ? `▶️ Đang mở: ${formatRemaining(state.activeTimers.g1)}` : "🔒 Đang khóa YouTube";
         if (t3) t3.textContent = formatRemaining(state.activeTimers.g3) ? `▶️ Đang mở: ${formatRemaining(state.activeTimers.g3)}` : "🔒 Đang khóa YouTube";
+      }
+      const pwEl = document.getElementById("parent-watch-timer");
+      if (pwEl && state.parentWatchUntil) {
+        pwEl.textContent = formatRemaining(state.parentWatchUntil) || "";
       }
     }, 1000);
 
@@ -486,21 +551,30 @@
     function renderTopBar() {
       const p1 = state.profiles.g1;
       const p3 = state.profiles.g3;
+      const pwRem = formatRemaining(state.parentWatchUntil);
       return `
         <header class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3 flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2.5 min-w-0">
             <button data-nav="home" class="w-10 h-10 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xl flex items-center justify-center shrink-0 active:scale-95">🏆</button>
             <div class="min-w-0">
               <div class="font-extrabold text-sm sm:text-base truncate">Đấu Trường Nhí • SGK 2026</div>
-              <div class="text-xs text-[var(--muted-foreground)] truncate">Lộ trình Ôn thi Cuối Học Kỳ 1 (Tuần 1–18)</div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate">Mã gia đình: <strong>${state.familyCode}</strong> • Cuối HK1</div>
             </div>
           </div>
-          <div class="flex items-center gap-1.5">
+          <div class="flex items-center gap-1.5 flex-wrap">
             <button data-action="toggle-sound" class="px-2.5 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">${soundEnabled ? "🔊 Tiếng" : "🔇 Tắt"}</button>
             <button data-nav="rewards" class="px-2.5 py-1.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">🎁 Đổi TV/iPad</button>
             <button data-action="open-parent" class="px-2.5 py-1.5 rounded-xl bg-[var(--card)] border border-[var(--border)] text-xs font-bold">👨‍👩‍👧‍👦 Bố Mẹ</button>
           </div>
         </header>
+
+        ${pwRem ? `
+          <div class="bg-blue-500/15 border border-blue-500/40 rounded-xl p-2.5 flex items-center justify-between gap-2 text-xs">
+            <div class="font-bold">👔 Chế độ "Bố Mẹ xem" đang bật — Miễn khóa (<span id="parent-watch-timer">${pwRem}</span>)</div>
+            <button data-action="stop-parent-watch" class="px-2.5 py-1 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">Tắt ngay</button>
+          </div>
+        ` : ""}
+
         <div class="grid grid-cols-2 gap-2">
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-2.5 flex items-center justify-between gap-2">
             <div class="min-w-0"><div class="text-xs text-[var(--muted-foreground)] truncate">📱 ${p1.device}</div><div class="font-bold text-sm truncate">${p1.name}</div></div>
@@ -519,14 +593,9 @@
       const rem3 = formatRemaining(state.activeTimers.g3);
       return `
         <div class="space-y-3 anim-pop">
-          <!-- Chọn Học Kỳ -->
           <div class="flex items-center gap-2 bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5">
-            <button data-term="hk1" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold ${activeTerm === 'hk1' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
-              📚 Học Kỳ 1 (Đang ôn thi)
-            </button>
-            <button data-term="hk2" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold ${activeTerm === 'hk2' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">
-              🌱 Học Kỳ 2 (Sắp mở)
-            </button>
+            <button data-term="hk1" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold ${activeTerm === 'hk1' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">📚 Học Kỳ 1 (Đang ôn thi)</button>
+            <button data-term="hk2" class="flex-1 py-2 px-3 rounded-lg text-xs font-bold ${activeTerm === 'hk2' ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'text-[var(--muted-foreground)]'}">🌱 Học Kỳ 2 (Sắp mở)</button>
           </div>
 
           ${activeTerm === "hk2" ? `
@@ -565,9 +634,14 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <!-- LỚP 1 -->
               <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🐣 Bé Lớp 1 (iPad)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Cuối HK1</span></div>
+                ${state.baoBai.g1.length ? `
+                  <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                    <div class="text-xs font-bold text-[var(--primary)]">📋 Báo bài cô dặn hôm nay:</div>
+                    ${state.baoBai.g1.map(t => `<div class="text-xs">• ${t}</div>`).join("")}
+                  </div>
+                ` : ""}
                 <div class="space-y-2">
                   <button data-start-grade="g1" data-start-subject="tonghop" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🏆 Thi Thử Tổng Hợp HK1 (8 câu)</span><span>Thi →</span></button>
                   <button data-start-grade="g1" data-start-subject="toan" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🐲 Toán HK1 (8 câu)</span><span>Ôn →</span></button>
@@ -577,9 +651,14 @@
                 </div>
               </div>
 
-              <!-- LỚP 3 -->
               <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
                 <div class="flex items-center justify-between"><h2 class="font-extrabold text-base">🦁 Bé Lớp 3 (TV)</h2><span class="text-xs px-2 py-0.5 rounded-full bg-[var(--secondary)] font-semibold">Cuối HK1</span></div>
+                ${state.baoBai.g3.length ? `
+                  <div class="p-2.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-1">
+                    <div class="text-xs font-bold text-[var(--primary)]">📋 Báo bài cô dặn hôm nay:</div>
+                    ${state.baoBai.g3.map(t => `<div class="text-xs">• ${t}</div>`).join("")}
+                  </div>
+                ` : ""}
                 <div class="space-y-2">
                   <button data-start-grade="g3" data-start-subject="tonghop" class="w-full py-3 px-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm flex justify-between items-center"><span>🏆 Thi Thử Tổng Hợp HK1 (8 câu)</span><span>Thi →</span></button>
                   <button data-start-grade="g3" data-start-subject="toan" class="w-full py-2.5 px-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] font-bold text-xs sm:text-sm flex justify-between items-center"><span>🤖 Toán HK1 (9 câu)</span><span>Ôn →</span></button>
@@ -676,12 +755,22 @@
 
     function renderPaper() {
       const tasks = PAPER_TASKS[activeGrade];
+      const baoBaiList = state.baoBai[activeGrade] || [];
       const prof = state.profiles[activeGrade];
       return `
         <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 space-y-3.5 anim-pop">
           <div class="flex items-center justify-between"><button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">← Quay lại</button><span class="text-xs font-bold text-[var(--warning)]">Thưởng: +20 🪙</span></div>
-          <h2 class="text-lg font-extrabold">✏️ Thực chiến Vở giấy Cuối HK1 — ${prof.name}</h2>
-          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-sm">${tasks.map(t => `<div>${t}</div>`).join("")}</div>
+          <h2 class="text-lg font-extrabold">✏️ Thực chiến Vở giấy — ${prof.name}</h2>
+          ${baoBaiList.length ? `
+            <div class="p-3.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] space-y-1.5 text-sm">
+              <div class="text-xs font-bold text-[var(--primary)]">📋 Báo bài cô dặn hôm nay:</div>
+              ${baoBaiList.map(t => `<div>• ${t}</div>`).join("")}
+            </div>
+          ` : ""}
+          <div class="p-3.5 rounded-xl bg-[var(--background)] border border-[var(--border)] space-y-2 text-sm">
+            <div class="text-xs font-bold text-[var(--muted-foreground)]">Bài ôn thi mẫu:</div>
+            ${tasks.map(t => `<div>${t}</div>`).join("")}
+          </div>
           <button data-action="approve-paper" class="w-full py-3.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] font-bold text-sm">👨‍👩‍👧‍👦 Con đã viết xong — Bố/Mẹ nhập PIN duyệt +20 Xu</button>
         </div>
       `;
@@ -709,6 +798,14 @@
               <button data-redeem="g3" data-cost="25" data-mins="30" class="w-full py-2.5 px-3 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold flex justify-between"><span>🎬 Mở 30 phút YouTube TV</span><span>25 🪙</span></button>
             </div>
           </div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs text-[var(--muted-foreground)]">Bố mẹ muốn xem phim/bóng đá tối nay?</div>
+            <div class="flex gap-2">
+              <button data-action="start-parent-watch" class="px-3 py-2 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">👔 Bố Mẹ xem (2 tiếng)</button>
+              <button data-action="test-red-alert" class="px-3 py-2 rounded-xl bg-red-500/15 border border-red-500/40 text-xs font-bold text-[var(--error)]">🚨 Thử cảnh báo đỏ</button>
+            </div>
+          </div>
         </div>
       `;
     }
@@ -719,6 +816,26 @@
       return `
         <div class="space-y-3 anim-pop">
           <div class="flex items-center justify-between"><button data-nav="home" class="px-3 py-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)] text-xs font-bold">← Thoát Bố Mẹ</button><h2 class="text-base font-extrabold">👨‍👩‍👧‍👦 Bảng Điều Khiển Bố Mẹ</h2></div>
+
+          <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs">Mã gia đình ẩn danh: <strong class="text-sm text-[var(--primary)]">${state.familyCode}</strong></div>
+            <div class="flex gap-2">
+              <button data-action="start-parent-watch" class="px-3 py-1.5 rounded-xl bg-[var(--secondary)] border border-[var(--border)] text-xs font-bold">👔 Bố Mẹ xem (2h)</button>
+              <button data-action="test-red-alert" class="px-3 py-1.5 rounded-xl bg-red-500/15 border border-red-500/40 text-xs font-bold text-[var(--error)]">🚨 Thử cảnh báo đỏ</button>
+            </div>
+          </div>
+
+          <!-- Dán báo bài Zalo hôm nay -->
+          <form id="baobai-form" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
+            <div class="font-bold text-sm">📋 Dán Báo Bài Zalo Hôm Nay (mỗi dòng 1 việc)</div>
+            <select id="bb-grade" class="w-full p-2 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs">
+              <option value="g1">Dành cho Bé Lớp 1 (iPad)</option>
+              <option value="g3">Dành cho Bé Lớp 3 (TV Samsung)</option>
+            </select>
+            <textarea id="bb-text" rows="3" placeholder="Dán tin nhắn cô giáo từ Zalo vào đây...&#10;Ví dụ:&#10;Ôn bảng nhân 7&#10;Làm VBT Toán trang 35" class="w-full p-2.5 rounded-lg bg-[var(--background)] border border-[var(--border)] text-xs"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Cập nhật Báo Bài cho con</button>
+          </form>
+
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2">
               <div class="font-bold text-sm">📱 ${p1.name} (Lớp 1)</div>
@@ -731,6 +848,7 @@
               <div class="flex gap-2"><button data-coin-grade="g3" data-coin-delta="10" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">+10 Xu</button><button data-coin-grade="g3" data-coin-delta="-10" class="px-3 py-1.5 rounded-lg bg-[var(--secondary)] text-xs font-bold">-10 Xu</button></div>
             </div>
           </div>
+
           <form id="custom-q-form" class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-2.5">
             <div class="font-bold text-sm">➕ Thêm nhanh câu hỏi từ đề cương cô giáo</div>
             <div class="grid grid-cols-2 gap-2">
@@ -747,6 +865,7 @@
               <button type="submit" class="px-4 py-2 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-bold">Lưu câu hỏi</button>
             </div>
           </form>
+
           <div class="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 space-y-1.5">
             <div class="font-bold text-sm">📜 Nhật ký gần đây</div>
             ${state.logs.map(l => `<div class="text-xs flex justify-between gap-2 py-1 border-b border-[var(--card-border)] last:border-0"><span>${l.text}</span><span class="text-[var(--muted-foreground)] shrink-0">${l.time}</span></div>`).join("")}
@@ -803,6 +922,21 @@
       } else if (btn.dataset.action === "open-parent") {
         playSfx("tap");
         openPinModal("Vào Bảng Điều Khiển Bố Mẹ", () => { view = "parent"; render(); });
+      } else if (btn.dataset.action === "start-parent-watch") {
+        playSfx("tap");
+        openPinModal("Bật chế độ Bố Mẹ xem (2 tiếng)", () => {
+          state.parentWatchUntil = Date.now() + 2 * 60 * 60 * 1000;
+          saveState();
+          showToast("👔 Đã bật miễn khóa 2 tiếng cho Bố Mẹ!");
+          render();
+        });
+      } else if (btn.dataset.action === "stop-parent-watch") {
+        playSfx("tap");
+        state.parentWatchUntil = null;
+        saveState();
+        render();
+      } else if (btn.dataset.action === "test-red-alert") {
+        showRedAlert("Thử nghiệm cảnh báo đỏ toàn màn hình!");
       } else if (btn.dataset.action === "approve-paper") {
         playSfx("tap");
         openPinModal("Xác nhận con đã viết xong vở", () => {
@@ -844,20 +978,34 @@
     });
 
     document.getElementById("app").addEventListener("submit", (e) => {
-      if (e.target.id !== "custom-q-form") return;
-      e.preventDefault();
-      const grade = document.getElementById("cq-grade").value;
-      const subject = document.getElementById("cq-subject").value;
-      const q = document.getElementById("cq-q").value.trim();
-      const a = document.getElementById("cq-a").value.trim();
-      const b = document.getElementById("cq-b").value.trim();
-      const ans = parseInt(document.getElementById("cq-ans").value, 10);
-      if (!q || !a || !b) { showToast("Nhập đủ câu hỏi và 2 đáp án nhé!"); return; }
-      state.customQuestions.push({ grade, subject, q, speak: q, opts: [a, b], ans, hint: "Câu hỏi Bố/Mẹ thêm từ đề cương." });
-      saveState();
-      playSfx("ok");
-      showToast("✅ Đã thêm câu hỏi mới!");
-      render();
+      if (e.target.id === "baobai-form") {
+        e.preventDefault();
+        const g = document.getElementById("bb-grade").value;
+        const lines = document.getElementById("bb-text").value
+          .split("\n")
+          .map(s => s.trim().replace(/^[-•*]\s*/, ""))
+          .filter(Boolean);
+        if (!lines.length) { showToast("Hãy dán ít nhất 1 dòng báo bài nhé!"); return; }
+        state.baoBai[g] = lines;
+        saveState();
+        playSfx("ok");
+        showToast("✅ Đã cập nhật Báo bài hôm nay!");
+        render();
+      } else if (e.target.id === "custom-q-form") {
+        e.preventDefault();
+        const grade = document.getElementById("cq-grade").value;
+        const subject = document.getElementById("cq-subject").value;
+        const q = document.getElementById("cq-q").value.trim();
+        const a = document.getElementById("cq-a").value.trim();
+        const b = document.getElementById("cq-b").value.trim();
+        const ans = parseInt(document.getElementById("cq-ans").value, 10);
+        if (!q || !a || !b) { showToast("Nhập đủ câu hỏi và 2 đáp án nhé!"); return; }
+        state.customQuestions.push({ grade, subject, q, speak: q, opts: [a, b], ans, hint: "Câu hỏi Bố/Mẹ thêm từ đề cương." });
+        saveState();
+        playSfx("ok");
+        showToast("✅ Đã thêm câu hỏi mới!");
+        render();
+      }
     });
 
     document.addEventListener("keydown", (e) => {
