@@ -1,0 +1,18 @@
+{
+  "name": "Nhiệm Vụ Nhí — Học SGK 2026 & Quản Lý TV",
+  "short_name": "Nhiệm Vụ Nhí",
+  "description": "App học tập SGK 2026, scan báo bài tạo bánh tư duy và điều khiển TV Samsung qua trạm MacBook 2017.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F5F0",
+  "theme_color": "#0D7A67",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
